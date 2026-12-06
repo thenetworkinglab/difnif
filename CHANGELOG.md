@@ -29,6 +29,21 @@ version covers both, and the start-up summary on the serial port shows it:
 Git tags for it are `cpu-v…`. [docs/fpga-only.md](docs/fpga-only.md) has
 the design and how each part was tested.
 
+### Unreleased (v2026.12.06-1)
+
+- **Diagnostic commands answered as the spec says:** the Reference
+  Diskette's ESDI controller test gave error 01049940 (10499, "ESDI drive
+  controller error") on a 55SX. Run Diagnostic
+  Test sent to the controller now completes with the controller's device
+  number in the interrupt status (E1, not 01), Get Diagnostic Status Block
+  is answered for the controller as well as the drive (it was an unknown
+  command), and the block's word 4 holds the last diagnostic run. A
+  diagnostic code of 0 or above 8 is a command error, as the spec says.
+  Power conservation sent to the controller gets the controller's device
+  number too. Tested on a Model 70: the Reference Diskette's ESDI fixed disk
+  tests pass, including the controller wrap test (903 attachment buffer
+  writes and read-backs).
+
 ### v2026.11.23-1
 
 The first release. In both machines it's faster than the Teensy build and
@@ -85,7 +100,18 @@ Not yet tested: the 50Z, the ThinkPad, write-heavy use over days.
 
 ## Firmware
 
-### Unreleased
+### Unreleased (v2026.12.06-1)
+
+- **Diagnostic commands answered as the spec says,** as in the FPGA-only
+  build: the Reference Diskette's ESDI controller test gave error 01049940
+  (10499, "ESDI drive controller error") on a 55SX. Run Diagnostic
+  Test sent to the controller now completes with the controller's device
+  number in the interrupt status (E1, not 01), Get Diagnostic Status Block
+  is answered for the controller as well as the drive (it was an unknown
+  command), and the block's word 4 holds the last diagnostic run. A
+  diagnostic code of 0 or above 8 is a command error, as the spec says.
+  Power conservation sent to the controller gets the controller's device
+  number too.
 
 - **End-of-interrupt empties the command interface before clearing busy,**
   instead of after. Once busy clears, the host may write its next command's

@@ -1781,6 +1781,43 @@ module difnif72_t;
         end
     endtask
 
+    // The Reference Diskette's ESDI controller test (seen on a 55SX): Run
+    // Diagnostic Test to the drive and the controller, then Get Diagnostic
+    // Status Block from the controller (DASD spec pages 37, 43, 58, 63-65)
+    task automatic esdi_diag(input [7:0] dev, input [15:0] code, input [7:0] isr, input string what);
+        begin
+            cblk[0] = 16'h0612 | dev;
+            cblk[1] = code;
+            esdi_command(dev, 2);
+            esdi_complete(dev, isr, 7, what);
+            if (!aborted && sblk[1][15:8] !== isr[3:0])
+                fail($sformatf("%0s: command status %h, expected %h", what, sblk[1][15:8], isr[3:0]));
+        end
+    endtask
+
+    task automatic test_cpu_diag;
+        begin
+            begin_test("diagnostics: as the Reference Diskette's controller test");
+            esdi_diag(8'h00, 16'h0002, 8'h01, "run diagnostic, drive, retries on");
+            esdi_diag(8'hE0, 16'h0006, 8'hE1, "run diagnostic, controller, self test");
+            cblk[0] = 16'h06F4;
+            cblk[1] = 16'h0000;
+            esdi_command(8'hE0, 2);
+            esdi_complete(8'hE0, 8'hE1, 7, "get diagnostic status, controller");
+            if (!aborted && (sblk[0] !== 16'h07F4 || sblk[3] !== 16'h0000 || sblk[4] !== 16'h0006))
+                fail($sformatf("controller diagnostic status %h %h %h %h", sblk[0], sblk[1], sblk[3], sblk[4]));
+            cblk[0] = 16'h0614;
+            esdi_command(8'h00, 2);
+            esdi_complete(8'h00, 8'h01, 7, "get diagnostic status, drive");
+            if (!aborted && (sblk[0] !== 16'h0714 || sblk[3] !== 16'h0000 || sblk[4] !== 16'h0002))
+                fail($sformatf("drive diagnostic status %h %h %h %h", sblk[0], sblk[1], sblk[3], sblk[4]));
+            esdi_diag(8'h00, 16'h0000, 8'h0E, "run diagnostic, invalid code 0");
+            if (!aborted && sblk[1][7:0] !== 8'h01)
+                fail($sformatf("invalid diag code: command error %h, expected 01", sblk[1][7:0]));
+            end_test;
+        end
+    endtask
+
     // Read or write n sectors from rba by burst DMA, and check the data
     task automatic test_cpu_rw(input write, input integer rba, input integer n, input string name);
         integer k, bad;
@@ -2005,6 +2042,7 @@ module difnif72_t;
         refresh_on = 1'b1;
         test_cpu_reset("reset complete after power-on", 0);
         test_cpu_config;
+        test_cpu_diag;
         test_cpu_rw(0, 16, 8, "read 8 sectors");
         test_cpu_rw(0, 0, 1, "read 1 sector");
         test_cpu_rw(1, 40, 8, "write 8 sectors");

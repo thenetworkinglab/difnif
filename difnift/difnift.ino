@@ -2,7 +2,7 @@
 
 // Firmware version: the release date plus a count of releases that day.
 // Change it for each release and note the change in CHANGELOG.md.
-#define FW_VERSION "v2026.11.21-6"
+#define FW_VERSION "v2026.12.06-1"
 
 
 // Pin definitions
@@ -166,6 +166,7 @@ uint32_t disk_size = 0; // In sectors/RBAs
 
 uint32_t current_rba = 0;
 uint32_t psu_rba_max = 0;
+uint16_t diag_cmd[2]; // (fork) last Run Diagnostic Test word 1: drive, controller
 uint32_t rba_transfer_count = 0;
 bool no_disk_op = false;
 
@@ -1084,6 +1085,9 @@ void processCmdBlock()
       status_block[1] = 0x0000; // Reserved
       status_block[2] = 0x0001; // Firmware revision code, low word
       status_block[3] = 0x3101; // buf_size1, revision code high byte, buffer size code (256 words)
+      // (fork) Keep 31h: the Reference Diskette's controller wrap test
+      // (ESDI.DGS) reads it as the sector count (30h-35h = 32, 1, 2, 4, 8,
+      // 16) to write and read back through the attachment buffer
       status_block[4] = 0x0000; // buf_size2
       status_block[5] = 0x0000; // Reserved
       break;
@@ -1134,26 +1138,30 @@ void processCmdBlock()
       // Do not pend since we do not expect EOI for this
       return;
 
-    case 0x0012: // Run diagnostic test (page 43)
-      // Test number is in cmd_block[1]
-      // TODO: perform a test, set a code, whatever
-      doISR(0x01); // Command complete for drive.
+    case 0x0012: // Run diagnostic test (pages 43, 63-65)
+    case (DEV_CONTROLLER | 0x0012):
+      // (fork) Diag code in word 1: 1/2 retries off/on, 3-5 read/write,
+      // seek and read verify tests, 6 self test (the controller's), 7/8
+      // read-ahead off/on. None has anything to find here, so each passes;
+      // 0 and codes above 8 are invalid. The Reference Diskette's controller
+      // test sends this to the controller and then reads the controller's
+      // diagnostic status block.
+      if ((cmd_block[1] & 0xFF) == 0 || (cmd_block[1] & 0xFF) > 8) {
+        doISR(dev | ISR_CMD_ERROR);
+        sb_cmd_error = 0x01; // invalid parameter (page 52)
+      } else {
+        diag_cmd[dev ? 1 : 0] = cmd_block[1];
+        doISR(dev | 0x01);
+      }
       prepDefaultSB();
       break;
 
-    case (DEV_CONTROLLER | 0x0012): // Run diagnostic test (page 43)
-      // Test number is in cmd_block[1]
-      // TODO: perform a test, set a code, whatever
-      doISR(0x01); // Command complete for drive.
+    case 0x0014: // Get Diagnostic Status Block (pages 37, 58)
+    case (DEV_CONTROLLER | 0x0014):
+      doISR(dev | 0x01); // Command complete. Page 25
       prepDefaultSB();
-      break;
-
-    case 0x0014: // Get Diagnostic Status Block, drive 0 (page 37)
-      // See page 58 and page 49
-      doISR(0x01); // Command complete for drive. Page 25
-      prepDefaultSB();
-      status_block[3] = 0x0000; // por error code, test error code
-      status_block[4] = 0x0000; // diagnostic command (probably from last Run Diagnostics command)
+      status_block[3] = 0x0000; // power-on error code, test error code: none
+      status_block[4] = diag_cmd[dev ? 1 : 0]; // last diagnostic run on this device
       status_block[5] = 0x0000; // Reserved
       status_block[6] = 0x0000; // Reserved
       break;
@@ -1204,7 +1212,7 @@ void processCmdBlock()
     case 0x001C:
     case (DEV_CONTROLLER | 0x001C): // Power conservation command (page 39)
       // cmd_block[1] contains the power mode requested. We don't care about that.
-      doISR(0x01);
+      doISR(dev | 0x01);
       prepDefaultSB();
       break;
 

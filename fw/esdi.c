@@ -94,6 +94,7 @@ static void show_hold(void)
 }
 
 static uint32_t disk_size, psu_rba_max;
+static uint16_t diag_cmd[2];          // last Run Diagnostic Test word 1: drive, controller
 
 static void set_disk(uint32_t blocks)
 {
@@ -698,20 +699,41 @@ static void process_cmd(void)
     case 0x4003:                       // read verify (page 42)
     case 0x4005:                       // seek (page 44)
     case 0x0006:                       // park head
-    case 0x0012:                       // run diagnostic test (page 43)
-    case DEV_CONTROLLER | 0x0012:
     case 0x401A:                       // set max RBA (page 44)
     case 0x401B:                       // set power saving mode (page 40)
     case 0x001C:                       // power conservation (page 39)
     case DEV_CONTROLLER | 0x001C:
         if (c == 0x401A) psu_rba_max = cmd_block[2] | ((uint32_t)cmd_block[3] << 16);
-        do_isr(0x01);
+        do_isr(dev | 0x01);
         default_status();
         break;
-    case 0x0014:                       // get diagnostic status block (page 37)
-        do_isr(0x01);
+    case 0x0012:                       // run diagnostic test (pages 43, 63-65)
+    case DEV_CONTROLLER | 0x0012:
+        // Diag code in word 1: 1/2 retries off/on, 3-5 read/write, seek and
+        // read verify tests, 6 self test (the controller's), 7/8 read-ahead
+        // off/on. None has anything to find here, so each passes; 0 and
+        // codes above 8 are invalid. The Reference Diskette's controller
+        // test sends this to the controller (C06F2) and then reads the
+        // controller's diagnostic status block (C06F4).
+        i = cmd_block[1] & 0xFF;
+        if (i == 0 || i > 8) {
+            do_isr(dev | ISR_CMD_ERROR);
+            sb_cmd_error = 0x01;       // invalid parameter (page 52)
+        } else {
+            diag_cmd[dev ? 1 : 0] = cmd_block[1];
+            do_isr(dev | 0x01);
+        }
         default_status();
-        status_block[3] = status_block[4] = status_block[5] = status_block[6] = 0;
+        break;
+    case 0x0014:                       // get diagnostic status block (pages 37, 58)
+    case DEV_CONTROLLER | 0x0014:
+        // Power-on and test error codes 00 (no error), then the last
+        // diagnostic run on this device
+        do_isr(dev | 0x01);
+        default_status();
+        status_block[3] = 0;
+        status_block[4] = diag_cmd[dev ? 1 : 0];
+        status_block[5] = status_block[6] = 0;
         break;
     case 0x0007:                       // get command complete status: send it again
     case DEV_CONTROLLER | 0x0007:
@@ -745,6 +767,10 @@ static void process_cmd(void)
         start_status(6, (uint8_t)cmd_block[0]);
         status_block[1] = 0;
         status_block[2] = 0x0001;
+        // High byte: buffer size, 30h-35h = 32, 1, 2, 4, 8, 16 sectors.
+        // Keep 31h (one sector, the attachment buffer's 512 bytes): the
+        // Reference Diskette's controller wrap test (ESDI.DGS) writes and
+        // reads back that many sectors through the attachment buffer
         status_block[3] = 0x3101;
         status_block[4] = 0;
         status_block[5] = 0;
