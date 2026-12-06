@@ -29,20 +29,26 @@ version covers both, and the start-up summary on the serial port shows it:
 Git tags for it are `cpu-v…`. [docs/fpga-only.md](docs/fpga-only.md) has
 the design and how each part was tested.
 
-### Unreleased (v2026.12.06-1)
+### v2026.12.06-1
+
+The drive now passes the Reference Diskette's ESDI fixed disk tests, as a
+real DBA-ESDI drive does. Nothing else changed.
 
 - **Diagnostic commands answered as the spec says:** the Reference
   Diskette's ESDI controller test gave error 01049940 (10499, "ESDI drive
-  controller error") on a 55SX. Run Diagnostic
-  Test sent to the controller now completes with the controller's device
-  number in the interrupt status (E1, not 01), Get Diagnostic Status Block
-  is answered for the controller as well as the drive (it was an unknown
-  command), and the block's word 4 holds the last diagnostic run. A
-  diagnostic code of 0 or above 8 is a command error, as the spec says.
-  Power conservation sent to the controller gets the controller's device
-  number too. Tested on a Model 70: the Reference Diskette's ESDI fixed disk
-  tests pass, including the controller wrap test (903 attachment buffer
-  writes and read-backs).
+  controller error") on a 55SX. Run Diagnostic Test sent to the controller
+  now completes with the controller's device number in the interrupt
+  status (E1, not 01), Get Diagnostic Status Block is answered for the
+  controller as well as the drive (it was an unknown command), and the
+  block's word 4 holds the last diagnostic run. A diagnostic code of 0 or
+  above 8 is a command error, as the spec says. Power conservation sent to
+  the controller gets the controller's device number too.
+
+Tested on a Model 70: the Reference Diskette's ESDI fixed disk tests pass,
+including the controller wrap test (903 attachment buffer writes and
+read-backs). In simulation: the new diagnostics test, and the full bus
+model at typical and limit timing for the 50Z, 55SX and Model 70. Not yet
+rerun on the 55SX.
 
 ### v2026.11.23-1
 
