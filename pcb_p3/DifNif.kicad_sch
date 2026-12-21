@@ -4385,7 +4385,7 @@
 			(at 66.04 182.8799 0)
 			(effects (font (size 1.27 1.27)) (justify left) hide)
 		)
-		(property "Footprint" "MountingHole:MountingHole_2.7mm_Pad"
+		(property "Footprint" "MountingHole:MountingHole_3.7mm_Pad"
 			(id 2)
 			(at 63.5 182.88 0)
 			(effects (font (size 1.27 1.27)) hide)
@@ -4487,7 +4487,7 @@
 			(at 73.66 182.8799 0)
 			(effects (font (size 1.27 1.27)) (justify left) hide)
 		)
-		(property "Footprint" "MountingHole:MountingHole_2.7mm_Pad"
+		(property "Footprint" "MountingHole:MountingHole_3.7mm_Pad"
 			(id 2)
 			(at 71.12 182.88 0)
 			(effects (font (size 1.27 1.27)) hide)
@@ -4513,7 +4513,7 @@
 			(at 88.9 182.8799 0)
 			(effects (font (size 1.27 1.27)) (justify left) hide)
 		)
-		(property "Footprint" "MountingHole:MountingHole_2.7mm_Pad"
+		(property "Footprint" "MountingHole:MountingHole_3.7mm_Pad"
 			(id 2)
 			(at 86.36 182.88 0)
 			(effects (font (size 1.27 1.27)) hide)
@@ -5117,7 +5117,7 @@
 			(at 81.28 182.8799 0)
 			(effects (font (size 1.27 1.27)) (justify left) hide)
 		)
-		(property "Footprint" "MountingHole:MountingHole_2.7mm_Pad"
+		(property "Footprint" "MountingHole:MountingHole_3.7mm_Pad"
 			(id 2)
 			(at 78.74 182.88 0)
 			(effects (font (size 1.27 1.27)) hide)
@@ -6259,25 +6259,25 @@
 			(reference "H1")
 			(unit 1)
 			(value "MountingHole_Pad")
-			(footprint "MountingHole:MountingHole_2.7mm_Pad")
+			(footprint "MountingHole:MountingHole_3.7mm_Pad")
 		)
 		(path "/660d18fe-d333-4556-83c1-eaeb87a0dfec"
 			(reference "H2")
 			(unit 1)
 			(value "MountingHole_Pad")
-			(footprint "MountingHole:MountingHole_2.7mm_Pad")
+			(footprint "MountingHole:MountingHole_3.7mm_Pad")
 		)
 		(path "/daaf4669-f708-4c55-ac57-a365796598d0"
 			(reference "H3")
 			(unit 1)
 			(value "MountingHole_Pad")
-			(footprint "MountingHole:MountingHole_2.7mm_Pad")
+			(footprint "MountingHole:MountingHole_3.7mm_Pad")
 		)
 		(path "/67fc7664-de5c-40d6-bbc8-81eb0b98a32e"
 			(reference "H4")
 			(unit 1)
 			(value "MountingHole_Pad")
-			(footprint "MountingHole:MountingHole_2.7mm_Pad")
+			(footprint "MountingHole:MountingHole_3.7mm_Pad")
 		)
 		(path "/78d98f44-3152-4de7-839f-c3effe832ce2/ae91f302-2fb7-47ca-b2fd-7d2f7c21f30b"
 			(reference "J1")

@@ -79,14 +79,6 @@
       ],
       "drc_exclusions": [
         [
-          "silk_overlap|143150000|101000000|0bc86cc1-c86c-41e0-9315-281c18af05f0|16ea365c-d7f5-4c44-b4c6-7d8ef461a0ca",
-          ""
-        ],
-        [
-          "silk_overlap|144650000|68700000|b9a616d4-042f-40dd-b821-3bd00708dff1|d92cfbfa-da4b-4f63-8ad6-7bb6977d4f44",
-          ""
-        ],
-        [
           "silk_overlap|160497000|67345000|07b110fc-a9e2-4b15-bf4a-67b8b5e39aa8|48bcdbf2-258b-4e30-bc94-14778eea72c7",
           ""
         ]
