@@ -36,8 +36,8 @@ Rev P2's pins (`verilog/difnif.pcf`) without the Teensy's 25, plus these
 | Signal | FPGA pin | Direction | To |
 |---|---|---|---|
 | `data_dir_hi` | 135 | out | U7 DIR (pin 2), instead of `data_dir` |
-| `uart_tx` | 25 | out | RP2040 GPIO1 (UART0 RX) |
-| `uart_rx` | 26 | in (pull-up) | RP2040 GPIO0 (UART0 TX) |
+| `uart_tx` | 25 | out | RP2040 GPIO5 (UART1 RX) |
+| `uart_rx` | 26 | in (pull-up) | RP2040 GPIO4 (UART1 TX) |
 | `sd_req` | 33 | in | RP2040 GPIO8: wants the SD card |
 | `sd_rel` | 34 | out | RP2040 GPIO9: the FPGA has let it go |
 | `pfail` | 31 | in | RP2040 GPIO10: the PS/2's 5 V is failing |
@@ -46,29 +46,30 @@ Rev P2's pins (`verilog/difnif.pcf`) without the Teensy's 25, plus these
 | `ps_d[0..3]` | 21, 23, 28, 29 | in/out | PSRAM SIO0-SIO3 |
 | `tp[0..3]` | 32, 11, 12, 16 | out | test points TP1-TP4 |
 | `led0`, `led1` | 37, 38 | out | activity and status LEDs (as Rev P2) |
-| SD card | 1-4, 7-9 | | the bus switch's FPGA side (was J3) |
+| SD card | 1, 2, 4, 7-9 | | the bus switch's FPGA side (was J3) |
+| `sd_switch` | 143 | in | microSD card detect (was pin 3; moved for routing) |
 | config SPI, CRESET, CDONE | 65-71 | | flash, J2 (unfitted) and the RP2040 |
 
-Spare: 10, 15, 19, 20, 22, 24, 136-139, 141-144, and 63/64 (CBSEL, with
+Spare: 3, 10, 15, 19, 20, 22, 24, 136-139, 141, 142, 144, and 63/64 (CBSEL, with
 their pull-downs). `make BOARD=p3` uses 87 of the 107 I/O pins.
 
 ## RP2040 pins
 
 | GPIO | Function | To |
 |---|---|---|
-| 0 | UART0 TX | FPGA `uart_rx` (26) |
-| 1 | UART0 RX | FPGA `uart_tx` (25) |
+| 0 | SPI0 RX | config flash SO (CIPO), FPGA 68 |
+| 1 | flash CS (GPIO) | config flash CS#, FPGA 71 (via 33 ohm; R8 pull-up stays) |
 | 2 | SPI0 SCK | config flash SCK, FPGA 70 (via 33 ohm) |
 | 3 | SPI0 TX | config flash SI (COPI), FPGA 67 (via 33 ohm) |
-| 4 | SPI0 RX | config flash SO (CIPO), FPGA 68 |
-| 5 | flash CS (GPIO) | config flash CS#, FPGA 71 (via 33 ohm; R8 pull-up stays) |
+| 4 | UART1 TX | FPGA `uart_rx` (26) |
+| 5 | UART1 RX | FPGA `uart_tx` (25) |
 | 6 | CRESET (open-drain) | FPGA CRESET_B (with U3, the supervisor, wire-ORed) |
 | 7 | CDONE | FPGA CDONE |
 | 8 | `sd_req` out | FPGA 33 |
 | 9 | `sd_rel` in | FPGA 34 |
 | 10 | `pfail` out | FPGA 31 |
 | 11 | SD bus switch select | 74CBTLV3257 S (10k pull-down: FPGA side by default) |
-| 12 | card detect | microSD switch (shared with the FPGA, pin 3) |
+| 12 | card detect | microSD switch (shared with the FPGA, pin 143) |
 | 22 | USB VBUS detect | divider (10k / 15k) from VBUS: the USB controller's VBUS_DET |
 | 16 | SD CLK | bus switch, RP2040 side |
 | 17 | SD CMD | bus switch, RP2040 side |

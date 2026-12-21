@@ -2726,7 +2726,7 @@
 		(uuid e1e2ae7d-b81d-4886-8c89-8d935631e9b6)
 	)
 	(wire
-		(pts (xy 195.58 67.31) (xy 210.82 67.31))
+		(pts (xy 195.58 67.31) (xy 200.66 67.31))
 		(stroke (width 0) (type default) (color 0 0 0 0))
 		(uuid e51f817c-6b41-495f-b3d2-d07fc9de36c1)
 	)
@@ -4197,6 +4197,40 @@
 			(effects (font (size 1.27 1.27)) (justify left) hide)
 		)
 	)
+	(no_connect
+		(at 210.82 67.31)
+		(uuid "56a8bde9-1fd4-46a4-b0c7-a44493253672")
+	)
+	(wire
+		(pts
+			(xy 116.84 127) (xy 111.76 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a332236a-4200-4e22-870f-02089be132e1")
+	)
+	(label "SD_SWITCH"
+		(at 200.66 67.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "be5173f3-8d9c-4917-9dfc-43368d001b5e")
+	)
+	(label "SD_SWITCH"
+		(at 111.76 127 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d1c24f1c-6629-4854-9fa4-1438197e33cf")
+	)
 	(symbol
 		(lib_id "power:GND")
 		(at 193.04 152.4 0)
@@ -5486,7 +5520,6 @@
 	(no_connect (at 210.82 97.79) (uuid 65aa9c82-79f2-48b0-8cb4-a0d7d6225675))
 	(no_connect (at 210.82 105.41) (uuid 3b5f3d86-268e-4c45-9c6b-f1e1a399f82a))
 	(no_connect (at 116.84 129.54) (uuid ed038db4-de38-4784-a6d0-b944a2863a7f))
-	(no_connect (at 116.84 127) (uuid 03e0a813-bdc2-4e99-a3d2-e49085ef3430))
 	(wire
 		(pts (xy 116.84 109.22) (xy 114.3 109.22))
 		(stroke (width 0) (type default) (color 0 0 0 0))

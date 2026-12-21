@@ -2454,7 +2454,7 @@
 		(stroke (width 0) (type default) (color 0 0 0 0))
 		(uuid ea4141a9-9b0f-4596-80b3-c2cab87b254d)
 	)
-	(global_label "FPGA_RX"
+	(global_label "SPI_CIPO"
 		(shape bidirectional)
 		(at 243.84 114.3 0)
 		(fields_autoplaced)
@@ -2467,19 +2467,19 @@
 		)
 	)
 	(wire
-		(pts (xy 241.3 116.84) (xy 243.84 116.84))
+		(pts (xy 241.3 116.84) (xy 259.08 116.84))
 		(stroke (width 0) (type default) (color 0 0 0 0))
 		(uuid 2bf2f2a5-2765-4c30-8af0-960a7cb37f91)
 	)
 	(global_label "FPGA_TX"
 		(shape bidirectional)
-		(at 243.84 116.84 0)
+		(at 243.84 127 0)
 		(fields_autoplaced)
 		(effects (font (size 1.27 1.27)) (justify left))
 		(uuid d2a2c650-05e0-4a3e-806d-1bd6b5f04170)
 		(property "Intersheet References" "${INTERSHEET_REFS}"
 			(id 0)
-			(at 243.84 116.84 0)
+			(at 243.84 127 0)
 			(effects (font (size 1.27 1.27)) (justify left) hide)
 		)
 	)
@@ -2508,7 +2508,7 @@
 		(stroke (width 0) (type default) (color 0 0 0 0))
 		(uuid 7769297d-732c-4e3f-8c55-731bdf4c4d23)
 	)
-	(global_label "SPI_CIPO"
+	(global_label "FPGA_RX"
 		(shape bidirectional)
 		(at 243.84 124.46 0)
 		(fields_autoplaced)
@@ -2521,12 +2521,12 @@
 		)
 	)
 	(wire
-		(pts (xy 241.3 127) (xy 259.08 127))
+		(pts (xy 241.3 127) (xy 243.84 127))
 		(stroke (width 0) (type default) (color 0 0 0 0))
 		(uuid 006d37dc-5ebe-4b7a-bf37-9fff556e1f6a)
 	)
 	(label "RP_CS"
-		(at 259.08 127 0)
+		(at 259.08 116.84 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid c970e59c-663a-4074-b1e1-2296127250a5)
 	)
