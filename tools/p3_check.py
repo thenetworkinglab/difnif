@@ -125,14 +125,12 @@ def main():
     b = Board(os.path.join(ROOT, 'pcb_p3', 'DifNif.kicad_sch'))
 
     # Rev P2's nets, unchanged unless the change is meant to touch them
-    gone = {'U13', 'R23'}
+    gone = {'U13', 'R23', 'J4'}         # J4: the logic analyzer header
     changed = {'U7.2', 'U1.135', 'J3.1', 'J3.2', 'J3.3', 'J3.5', 'J3.7', 'J3.8', 'J3.9'}
     grow = {'+3V3', 'GND', '+5VD', '+5V', '/LED0'}
-    # J4's bus-signal pins, unused on Rev P3 (TP1-TP4 show them instead)
-    j4 = {('J4', p) for p in ('4', '5', '6', '7', '8', '9', '10', '12', '13', '14')}
     unchanged = 0
     for name, nodes in p2.nets.items():
-        keep = {(r, p) for r, p, f in nodes if r not in gone} - j4
+        keep = {(r, p) for r, p, f in nodes if r not in gone}
         if not keep or any(f'{r}.{p}' in changed for r, p in keep):
             continue
         if any(r == 'U13' for r, p, f in nodes) or name == 'Net-(U1D-IOT_219)':
@@ -201,8 +199,7 @@ def main():
     tps = sorted(r for r, v in b.vals.items() if v == 'TP')
     for r, pin in zip(tps, ('32', '11', '12', '16')):
         b.same(f'{r}.1', f'U1.{pin}')
-    for r, pin in sorted(j4):
-        b.alone(f'{r}.{pin}')
+    b.same('TP GND.1', 'U1.5')              # ground for the scope
     for pin in ('3', '10', '15', '19', '20', '22', '24', '136', '137', '138', '139',
                 '141', '142', '144'):
         b.alone(f'U1.{pin}')

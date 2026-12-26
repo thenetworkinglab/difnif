@@ -130,10 +130,13 @@ running, starting or held in reset:
   activity LED (`led0`): pin 1 is the anode, pin 2 the cathode. A 220 ohm
   resistor on each side (R41 to +3.3 V, R42 to the FPGA) sets about 3 mA and
   means a pinched wire can't short the 3.3 V rail or the FPGA pin.
-- **J4's bus-signal pins** (4-10 and 12-14) are unused: routing them would
-  cut up the ground pour around the RP2040. Build with `PROBES=1` to see
-  -CMD, ARB/-GNT, -BURST and DMA cycles on TP1-TP4. Pin 11 stays on
-  `-CD SFDBK`, whose track uses its hole as a via.
+- **Test points replace J4**, Rev P2's logic analyzer header: routing it
+  would cut up the ground pour around the RP2040, and put stubs on the SD
+  card's lines. TP1-TP4 go to FPGA pins, so the FPGA build chooses what they
+  show: `PROBES=1` puts -CMD, ARB/-GNT, -BURST and DMA cycles there, and any
+  other signal the FPGA sees is a one-line change (`tp` in `difnif_top.v`).
+- **TP5** is a plated ground hole beside them, for a scope's ground clip (on
+  a loop of wire).
 
 ## SD card
 
@@ -177,7 +180,7 @@ the next FPGA job.
 `pcb_p3/` is generated from Rev P2's schematic (`pcb_formfactor/`) by
 `tools/p3_schematic.py`, so the bus side is Rev P2's, unchanged:
 
-- **Top sheet:** the Teensy (U13) and R23 are gone. Its FPGA pins carry
+- **Top sheet:** the Teensy (U13), R23 and J4 are gone. Its FPGA pins carry
   the new signals as global labels (`FPGA_TX`, `FPGA_RX`, `SD_REQ`,
   `SD_REL`, `PFAIL`, `PS_CLK`, `PS_~{CS}`, `PS_D0`-`PS_D3`, `TP1`-`TP4`)
   or are marked unused. Pin 135 is `DATA_DIR_HI`. The config SPI, CDONE and
@@ -190,7 +193,7 @@ the next FPGA job.
 - **USB** (new): USB-C, ESD, the LM66100, the RP2040 with its flash,
   crystal, BOOTSEL button, LED, SWD header (not fitted) and decoupling,
   the series resistors to the config flash, and the two dividers.
-- **PSRAM** (new): the APS6404L and the test points.
+- **PSRAM** (new): the APS6404L and the test points (TP5 was added later).
 
 New parts are wired with short stubs and labels, in rows; move them as
 you like in KiCad (it keeps the connections). The files are in Rev P2's
@@ -216,7 +219,7 @@ PSRAM beside bank 3), with no new routing. DRC then shows no clearance or
 courtyard errors and 149 unconnected items, and the board matches the
 schematic. Rerunning the script overwrites the board, so it's only for
 starting again before hand routing. The schematic has been edited by hand
-since too (the RP2040's GPIO order, card detect, U18, J4 and J7), so don't
+since too (the RP2040's GPIO order, card detect, U18, J4, J7 and TP5), so don't
 rerun `tools/p3_schematic.py` either.
 
 ERC: the same findings as Rev P2 (its footprint libraries `Passive` and
