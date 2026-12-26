@@ -127,10 +127,12 @@ def main():
     # Rev P2's nets, unchanged unless the change is meant to touch them
     gone = {'U13', 'R23'}
     changed = {'U7.2', 'U1.135', 'J3.1', 'J3.2', 'J3.3', 'J3.5', 'J3.7', 'J3.8', 'J3.9'}
-    grow = {'+3V3', 'GND', '+5VD', '+5V'}
+    grow = {'+3V3', 'GND', '+5VD', '+5V', '/LED0'}
+    # J4's bus-signal pins, unused on Rev P3 (TP1-TP4 show them instead)
+    j4 = {('J4', p) for p in ('4', '5', '6', '7', '8', '9', '10', '12', '13', '14')}
     unchanged = 0
     for name, nodes in p2.nets.items():
-        keep = {(r, p) for r, p, f in nodes if r not in gone}
+        keep = {(r, p) for r, p, f in nodes if r not in gone} - j4
         if not keep or any(f'{r}.{p}' in changed for r, p in keep):
             continue
         if any(r == 'U13' for r, p, f in nodes) or name == 'Net-(U1D-IOT_219)':
@@ -153,14 +155,14 @@ def main():
             b.fail(f'{r} still there')
 
     # FPGA <-> RP2040
-    b.same('U1.26', 'RP2040:GPIO0')         # UART0 TX -> uart_rx
-    b.same('U1.25', 'RP2040:GPIO1')         # uart_tx -> UART0 RX
+    b.same('U1.26', 'RP2040:GPIO4')         # UART1 TX -> uart_rx
+    b.same('U1.25', 'RP2040:GPIO5')         # uart_tx -> UART1 RX
     b.via('33', 'U1.70', 'RP2040:GPIO2')    # config flash SCK
     b.same('U1.70', 'U2.6')
     b.via('33', 'U1.67', 'RP2040:GPIO3')    # COPI
     b.same('U1.67', 'U2.5')
-    b.same('U1.68', 'RP2040:GPIO4', 'U2.2')  # CIPO
-    b.via('33', 'U1.71', 'RP2040:GPIO5')    # CS
+    b.same('U1.68', 'RP2040:GPIO0', 'U2.2')  # CIPO
+    b.via('33', 'U1.71', 'RP2040:GPIO1')    # CS
     b.same('U1.71', 'U2.1')
     b.same('U1.66', 'RP2040:GPIO6', 'U3.2', 'J2.4')    # CRESET
     b.same('U1.65', 'RP2040:GPIO7', 'J2.2')            # CDONE
@@ -168,7 +170,7 @@ def main():
     b.same('U1.34', 'RP2040:GPIO9')         # sd_rel
     b.same('U1.31', 'RP2040:GPIO10')        # pfail
     b.via('10K', 'RP2040:GPIO11', 'U1.5')   # switch select, pulled to the FPGA side
-    b.same('RP2040:GPIO12', 'J3.9', 'U1.3')  # card detect
+    b.same('RP2040:GPIO12', 'J3.9', 'U1.143')  # card detect
     # the SD card through the switches
     for card, fpga, gp in (('J3.5', 'U1.1', 16), ('J3.3', 'U1.2', 17), ('J3.7', 'U1.7', 18),
                            ('J3.8', 'U1.4', 19), ('J3.1', 'U1.9', 20), ('J3.2', 'U1.8', 21)):
@@ -183,7 +185,7 @@ def main():
 
     # U7 on its own direction line
     b.same('U7.2', 'U1.135')
-    b.same('U6.2', 'U1.130', 'R7.1', 'J4.12')
+    b.same('U6.2', 'U1.130', 'R7.1')
     b.apart('U6.2', 'U7.2')
 
     # PSRAM and test points
@@ -199,8 +201,10 @@ def main():
     tps = sorted(r for r, v in b.vals.items() if v == 'TP')
     for r, pin in zip(tps, ('32', '11', '12', '16')):
         b.same(f'{r}.1', f'U1.{pin}')
-    for pin in ('10', '15', '19', '20', '22', '24', '136', '137', '138', '139',
-                '141', '142', '143', '144'):
+    for r, pin in sorted(j4):
+        b.alone(f'{r}.{pin}')
+    for pin in ('3', '10', '15', '19', '20', '22', '24', '136', '137', '138', '139',
+                '141', '142', '144'):
         b.alone(f'U1.{pin}')
 
     # the RP2040's own parts
@@ -224,6 +228,9 @@ def main():
     b.via('10K', 'RP2040:RUN', 'U1.6')
     for pin, fn in (('2', 'SWCLK'), ('4', 'SWD'), ('5', 'RUN')):
         b.same(f'SWD (not fitted).{pin}', f'RP2040:{fn}')
+    # front-panel LED header, across the activity LED's supply and FPGA pin
+    b.via('220', 'U1.6', 'FRONT LED.1')
+    b.via('220', 'FRONT LED.2', 'U1.37')
     led = b.via('330', 'RP2040:GPIO25', 'GRN:A')
     b.same('GRN:K', 'U1.5')
     b.same('D3.2', 'J1.a7')                 # the edge's +5V (D3's anode)
@@ -240,7 +247,10 @@ def main():
     b.via('5.1K', 'USB_C.B5', 'U1.5')
     b.same('USB_C.A4', 'USBLC6-2SC6.5', 'LM66100:VIN')
     b.same('LM66100:VOUT', 'D3.1', 'U4.1', 'U5.1')      # +5VD
-    b.same('LM66100:~{CE}', 'LM66100:GND', 'USB_C.A1', 'USB_C.S1', 'U1.5')
+    # CE to VOUT, not GND: that's what makes it block reverse current
+    b.same('LM66100:~{CE}', 'LM66100:VOUT')
+    b.via('1uF', 'LM66100:VOUT', 'U1.5')
+    b.same('LM66100:GND', 'LM66100:ST', 'USB_C.A1', 'USB_C.S1', 'U1.5')
     b.apart('USB_C.A4', 'D3.2')             # VBUS never meets the PS/2's +5V
     b.apart('USB_C.A4', 'D3.1')
 

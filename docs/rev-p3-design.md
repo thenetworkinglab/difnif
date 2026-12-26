@@ -45,7 +45,7 @@ Rev P2's pins (`verilog/difnif.pcf`) without the Teensy's 25, plus these
 | `ps_cs_l` | 18 | out | PSRAM CE# (with a pull-up) |
 | `ps_d[0..3]` | 21, 23, 28, 29 | in/out | PSRAM SIO0-SIO3 |
 | `tp[0..3]` | 32, 11, 12, 16 | out | test points TP1-TP4 |
-| `led0`, `led1` | 37, 38 | out | activity and status LEDs (as Rev P2) |
+| `led0`, `led1` | 37, 38 | out | activity and status LEDs (as Rev P2); `led0` also to J7 |
 | SD card | 1, 2, 4, 7-9 | | the bus switch's FPGA side (was J3) |
 | `sd_switch` | 143 | in | microSD card detect (was pin 3; moved for routing) |
 | config SPI, CRESET, CDONE | 65-71 | | flash, J2 (unfitted) and the RP2040 |
@@ -108,7 +108,10 @@ running, starting or held in reset:
 
 - **+5VD** (the regulators' input, as on Rev P2) from the edge's +5 V
   through D3 (the Schottky Rev P2 has), and from USB VBUS through an LM66100
-  ideal diode. Neither source can feed the other.
+  ideal diode (U18). Neither source can feed the other. U18's CE pin goes to
+  its output (+5VD), not ground: it compares CE with its input, and only
+  blocks reverse current when wired that way. Its unused ST pin is grounded,
+  and C56 (1 uF) sits at its output.
 - The bus-side transceivers and buffers (VCCB) stay on the edge's +5 V only,
   so on USB power the board doesn't drive the PS/2's bus.
 - **The PS/2's power** is sensed by the RP2040 on ADC0 through a divider
@@ -120,6 +123,17 @@ running, starting or held in reset:
 - On USB power alone, the FPGA and RP2040 run but the bus side doesn't: the
   74LVC8T245s turn their outputs off when either supply is off, and the
   74VHCT125 and 74LCX07 tolerate inputs with their supply off.
+
+## Front-panel LED and probe points
+
+- **J7** (2-pin header) drives an LED in the PS/2's bezel in step with the
+  activity LED (`led0`): pin 1 is the anode, pin 2 the cathode. A 220 ohm
+  resistor on each side (R41 to +3.3 V, R42 to the FPGA) sets about 3 mA and
+  means a pinched wire can't short the 3.3 V rail or the FPGA pin.
+- **J4's bus-signal pins** (4-10 and 12-14) are unused: routing them would
+  cut up the ground pour around the RP2040. Build with `PROBES=1` to see
+  -CMD, ARB/-GNT, -BURST and DMA cycles on TP1-TP4. Pin 11 stays on
+  `-CD SFDBK`, whose track uses its hole as a via.
 
 ## SD card
 
@@ -201,7 +215,9 @@ microSD socket, the bus switches between the FPGA and the socket, the
 PSRAM beside bank 3), with no new routing. DRC then shows no clearance or
 courtyard errors and 149 unconnected items, and the board matches the
 schematic. Rerunning the script overwrites the board, so it's only for
-starting again before hand routing.
+starting again before hand routing. The schematic has been edited by hand
+since too (the RP2040's GPIO order, card detect, U18, J4 and J7), so don't
+rerun `tools/p3_schematic.py` either.
 
 ERC: the same findings as Rev P2 (its footprint libraries `Passive` and
 `Active` aren't in the repo, its library symbols differ from KiCad 9's,
