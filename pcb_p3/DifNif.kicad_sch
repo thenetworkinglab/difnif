@@ -6167,7 +6167,7 @@
 		(path "/e302f588-1689-4813-abfd-d427419ece46/493a098f-9c49-4816-8e8b-d1d71994d9ad"
 			(reference "R14")
 			(unit 1)
-			(value "47K")
+			(value "10K")
 			(footprint "Passive:RESC1608X55")
 		)
 		(path "/e302f588-1689-4813-abfd-d427419ece46/e8983e50-43cc-4407-b1b4-30a39e2446ed"
@@ -7261,6 +7261,12 @@
 			(unit 1)
 			(value "220")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
+		)
+		(path "/f4193393-2cc9-4286-85ab-d00d3620a7d2/690c006f-30dc-41a9-a4e9-0e7de522da44"
+			(reference "R43")
+			(unit 1)
+			(value "10K")
+			(footprint "Passive:RESC1608X55")
 		)
 		(path "/d108d13f-bb9e-4672-9d52-38450a3d08e0/63e27dbe-733d-41b0-b7a1-cc4626611724"
 			(reference "TP5")

@@ -892,7 +892,7 @@
 			(at 98.2472 75.0316 0)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Value" "47K"
+		(property "Value" "10K"
 			(id 1)
 			(at 98.2472 77.343 0)
 			(effects (font (size 1.27 1.27)) (justify left))
@@ -903,7 +903,7 @@
 			(effects (font (size 1.27 1.27)) hide)
 		)
 		(property "Datasheet" "~" (id 3) (at 96.52 76.2 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Mouser" "603-RC0603FR-0747KL"
+		(property "Mouser" "603-RC0603FR-0710KL"
 			(id 4)
 			(at -2.54 175.26 0)
 			(effects (font (size 1.27 1.27)) hide)

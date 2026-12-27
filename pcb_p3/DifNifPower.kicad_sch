@@ -1420,6 +1420,8 @@
 			)
 		)
 	)
+	(junction (at 175.26 76.2) (diameter 0) (color 0 0 0 0) (uuid cc5c7f6d-203e-4325-80d6-2fb048887d1d))
+	(junction (at 175.26 81.28) (diameter 0) (color 0 0 0 0) (uuid de610405-107a-47fc-9704-9db4e0a4bce8))
 	(junction
 		(at 130.81 114.3)
 		(diameter 0)
@@ -2505,6 +2507,37 @@
 		(at 180.34 76.2 0)
 		(effects (font (size 1.27 1.27)) (justify left))
 		(uuid d7ea78be-0d84-4b1f-98fe-926b0cd89121)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 175.26 78.74 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(uuid 690c006f-30dc-41a9-a4e9-0e7de522da44)
+		(property "Reference" "R43"
+			(id 0)
+			(at 176.9872 77.5716 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "10K"
+			(id 1)
+			(at 176.9872 79.883 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" "Passive:RESC1608X55"
+			(id 2)
+			(at 175.26 78.74 0)
+			(effects (font (size 1.27 1.27)) hide)
+		)
+		(property "Datasheet" "~" (id 3) (at 175.26 78.74 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Mouser" "603-RC0603FR-0710KL"
+			(id 4)
+			(at 175.26 78.74 0)
+			(effects (font (size 1.27 1.27)) hide)
+		)
+		(pin "1" (uuid 084ed2b5-2d03-4225-880d-f1cd7eabe7bb))
+		(pin "2" (uuid 19024cfc-c09f-4540-8d27-623aa9ef93d7))
 	)
 	(symbol
 		(lib_id "power:GND")

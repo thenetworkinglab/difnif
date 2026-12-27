@@ -64,12 +64,12 @@ their pull-downs). `make BOARD=p3` uses 87 of the 107 I/O pins.
 | 4 | UART1 TX | FPGA `uart_rx` (26) |
 | 5 | UART1 RX | FPGA `uart_tx` (25) |
 | 6 | CRESET (open-drain) | FPGA CRESET_B (with U3, the supervisor, wire-ORed) |
-| 7 | CDONE | FPGA CDONE |
+| 7 | CDONE | FPGA CDONE (10k pull-up, R43) |
 | 8 | `sd_req` out | FPGA 33 |
 | 9 | `sd_rel` in | FPGA 34 |
 | 10 | `pfail` out | FPGA 31 |
 | 11 | SD bus switch select | 74CBTLV3257 S (10k pull-down: FPGA side by default) |
-| 12 | card detect | microSD switch (shared with the FPGA, pin 143) |
+| 12 | card detect | microSD switch (shared with the FPGA, pin 143; 10k pull-up, R14) |
 | 22 | USB VBUS detect | divider (10k / 15k) from VBUS: the USB controller's VBUS_DET |
 | 16 | SD CLK | bus switch, RP2040 side |
 | 17 | SD CMD | bus switch, RP2040 side |
