@@ -272,3 +272,7 @@ Run it again after any change to the board or schematic. When ordering:
   still stocked; the parts list names replacements in the same package.
 - **The first boards come blank:** the RP2040 goes on over USB (hold BOOTSEL
   while plugging in), and then programs the FPGA's flash.
+- **Sled:** print
+  [difnif_PS2_drive_sled_p3.STL](../mech/difnif_PS2_drive_sled_p3.STL), Rev
+  P2's sled with pockets for the back of the USB port, J7 and J6. The mounting
+  holes haven't moved, but are 3.7 mm: use a washer under a small screw head.
