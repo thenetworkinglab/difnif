@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
 """
-Assembly files for the DifNif 72-pin board (Rev P2): BOM and placement.
+Assembly files for the DifNif 72-pin boards: BOM and placement, and for
+Rev P3 the Gerber and drill files too.
 
-Writes, next to the Gerber zip in pcb_formfactor/fab/:
-  DifNifFormFactor-RevP2-BOM.csv        grouped parts list with manufacturer
-                                        part numbers
-  DifNifFormFactor-RevP2-positions.csv  placement (centroid) file for the
-                                        surface-mount parts
+  tools/make_assembly.py       Rev P2, into pcb_formfactor/fab/
+  tools/make_assembly.py p3    Rev P3, into pcb_p3/fab/
 
-Part numbers come from the schematic's Mouser order codes: the digits before
-the first dash are Mouser's manufacturer prefix, the rest is (almost) the
-manufacturer part number. Parts without a Mouser code get the generic
-description below. Anything that needs a human check says so in "Notes".
+Writes, in that folder:
+  <name>-BOM.csv        grouped parts list with manufacturer part numbers
+  <name>-positions.csv  placement (centroid) file for the surface-mount parts
+  <name>.zip            Rev P3 only: Gerber and drill files
 
-Surface-mount parts are for the assembler. Through-hole parts (the Teensy
-socket strips and pin headers) are listed as "customer" to fit by hand; the
-edge-connector fingers (J1) and mounting holes are not parts and are left out.
+Part numbers come from the schematic: an MPN field, or else the Mouser order
+code (the digits before the first dash are Mouser's manufacturer prefix, the
+rest is almost the manufacturer part number). Parts with neither get the
+generic entry below. Anything that needs a human check says so in "Notes".
 
-Usage: tools/make_assembly.py     (needs KiCad's kicad-cli)
+Surface-mount parts are for the assembler. Through-hole parts are listed as
+"Customer" to fit by hand (or "Not fitted"); the edge-connector fingers (J1),
+mounting holes and test points are not parts and are left out.
+
+Rev P3's files are only written if KiCad's design rule check of the board
+finds nothing. Fill the ground pours (B in KiCad) and save before running it.
+
+Needs KiCad's kicad-cli.
 
 This file is part of a fork of DifNif; CERN-OHL-S-2.0.
 """
@@ -28,12 +34,16 @@ import re
 import subprocess
 import sys
 import tempfile
+import zipfile
 import xml.etree.ElementTree as ET
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BOARD_DIR = os.path.join(REPO, "pcb_formfactor")
+P3 = sys.argv[1:] == ["p3"]
+if sys.argv[1:] not in ([], ["p2"], ["p3"]):
+    sys.exit("usage: tools/make_assembly.py [p2|p3]")
+BOARD_DIR = os.path.join(REPO, "pcb_p3" if P3 else "pcb_formfactor")
 FAB = os.path.join(BOARD_DIR, "fab")
-PREFIX = "DifNifFormFactor-RevP2"
+PREFIX = "DifNif-RevP3" if P3 else "DifNifFormFactor-RevP2"
 KICAD_CLI = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 
 MOUSER_MFR = {
@@ -66,6 +76,46 @@ GENERIC = {
     "LED1": ("", "", "Any 0603 LED (e.g. green); 470 ohm from 3.3 V"),
 }
 
+# The same for Rev P3's new parts, by value and package size
+YAGEO = lambda code: ("Yageo", "RC0603FR-07" + code, "")
+P3_GENERIC = {
+    ("0.1uF", "0603"): GENERIC["0.1uF"],
+    ("1uF", "0603"): ("TDK", "CGA3E1X7R1C105K080AC", ""),
+    ("4.7uF", "0805"): ("Samsung Electro-Mechanics", "CL21A475KAQNNNE", ""),
+    ("15pF", "0603"): ("Samsung Electro-Mechanics", "CL10C150JB8NNNC",
+                       "Crystal load: must be C0G/NP0, 5% or better"),
+    ("LED0", "0603"): ("Lite-On", "LTST-C190GKT", "Any green 0603 LED is fine"),
+    ("LED1", "0603"): ("Lite-On", "LTST-C190GKT", "Any green 0603 LED is fine"),
+    ("GRN", "0603"): ("Lite-On", "LTST-C190GKT", "Any green 0603 LED is fine"),
+    ("27", "0603"): YAGEO("27RL"),
+    ("33", "0603"): YAGEO("33RL"),
+    ("220", "0603"): YAGEO("220RL"),
+    ("330", "0603"): YAGEO("330RL"),
+    ("1K", "0603"): YAGEO("1KL"),
+    ("5.1K", "0603"): YAGEO("5K1L"),
+    ("10K", "0603"): YAGEO("10KL"),
+    ("15K", "0603"): YAGEO("15KL"),
+}
+
+# Rev P3's MPN fields: manufacturer, the order code where it isn't the MPN
+# field itself, description, notes
+P3_MPN = {
+    "SN74CBTLV3257PWR": ("Texas Instruments", None, "Quad 2:1 bus switch, TSSOP-16", ""),
+    "TYPE-C-31-M-12": ("Korean Hroparts Elec (HRO)", None, "USB-C receptacle, USB 2.0, 16-pin", "LCSC C165948"),
+    "B3U-1000P": ("Omron", None, "Tactile switch, 2-pin SMD", ""),
+    "USBLC6-2SC6": ("STMicroelectronics", None, "USB ESD protection, SOT-23-6", ""),
+    "LM66100DCKR": ("Texas Instruments", None, "Ideal diode, SC-70-6", ""),
+    "RP2040": ("Raspberry Pi", "SC0914(7)", "Microcontroller RP2040, QFN-56",
+               "SC0914(13) is the same chip on a larger reel"),
+    "W25Q16JVSSIQ": ("Winbond", None, "SPI flash 16 Mbit, SOIC-8 208 mil (RP2040 firmware)", 
+                     "Listed as obsolete by Digi-Key but still stocked. W25Q32JVSSIQ, W25Q64JVSSIQ or "
+                     "W25Q128JVSIQ (same package and pinout) can replace it"),
+    "ABM8-272-T3": ("Abracon", None, "Crystal 12 MHz, 10 pF, 3.2 x 2.5 mm", "Do not substitute without asking"),
+    "APS6404L-3SQR-SN": ("AP Memory", None, "QSPI PSRAM 64 Mbit 3.3 V, SOIC-8 150 mil", "3.3 V part (-3SQR)"),
+}
+if P3:
+    MPN_FIX["810-CGA3E1X7R1C105AC"] = ("CGA3E1X7R1C105K080AC", "")
+
 DESCRIPTION = {
     "U1": "FPGA, iCE40 HX4K, TQFP-144",
     "U2": "SPI flash 8 Mbit, SOIC-8 (FPGA configuration)",
@@ -87,7 +137,16 @@ THT = {
     "J4": ("2x10 pin header, 2.54 mm", "Logic analyzer header (HP pod)"),
     "U13": ("2x 1x24 female socket strips, 2.54 mm, rows 15.24 mm apart", "Socket for the Teensy 4.1 (Teensy fitted separately)"),
 }
-NOT_PARTS = re.compile(r"^(J1|H\d+)$")   # edge fingers, mounting holes
+NOT_PARTS = re.compile(r"^(J1|H\d+|TP\d+)$")   # edge fingers, mounting holes, test points
+if P3:
+    THT = {
+        "J7": ("1x2 pin header, 2.54 mm", "Optional: for a front-panel activity LED"),
+        "J2": ("2x4 pin header, 2.54 mm", "Leave empty: spare FPGA flash programming header"),
+        "J6": ("1x5 pin header, 2.54 mm", "Leave empty: RP2040 debug (SWD) header"),
+    }
+NOT_FITTED = ("J2", "J6") if P3 else ()
+
+GERBER_LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 
 
 def run(args):
@@ -101,7 +160,32 @@ def refkey(ref):
     return (m.group(1), int(m.group(2)))
 
 
+def make_gerbers():
+    """Rev P3: check the board, then zip its Gerber and drill files."""
+    board = os.path.join(BOARD_DIR, "DifNif.kicad_pcb")
+    with tempfile.TemporaryDirectory() as tmp:
+        run([KICAD_CLI, "pcb", "drc", "--severity-all", "--schematic-parity",
+             "--exit-code-violations", "-o", os.path.join(tmp, "drc.rpt"), board])
+        out = os.path.join(tmp, "fab")
+        os.mkdir(out)
+        run([KICAD_CLI, "pcb", "export", "gerbers", "--no-protel-ext", "--subtract-soldermask",
+             "-l", GERBER_LAYERS, "-o", out, board])
+        run([KICAD_CLI, "pcb", "export", "drill", "--excellon-separate-th", "--excellon-oval-format",
+             "route", "-o", out + os.sep, board])
+        files = sorted(f for f in os.listdir(out) if f.endswith((".gbr", ".drl")))
+        if len(files) != 11:
+            sys.exit("expected 9 Gerber and 2 drill files, got: " + " ".join(files))
+        name = os.path.join(FAB, PREFIX + ".zip")
+        with zipfile.ZipFile(name, "w", zipfile.ZIP_DEFLATED) as z:
+            for f in files:
+                z.write(os.path.join(out, f), f)
+    print("Wrote", os.path.relpath(name, REPO))
+
+
 def main():
+    os.makedirs(FAB, exist_ok=True)
+    if P3:
+        make_gerbers()
     with tempfile.TemporaryDirectory() as tmp:
         net = os.path.join(tmp, "netlist.xml")
         run([KICAD_CLI, "sch", "export", "netlist", "--format", "kicadxml", "-o", net,
@@ -113,41 +197,49 @@ def main():
         comps = {}
         for c in ET.parse(net).getroot().iter("comp"):
             f = {x.get("name"): (x.text or "") for x in c.iter("field")}
-            comps[c.get("ref")] = (c.findtext("value"), (c.findtext("footprint") or "").split(":")[-1], f.get("Mouser", ""))
+            comps[c.get("ref")] = (c.findtext("value"), (c.findtext("footprint") or "").split(":")[-1], f.get("Mouser", ""), f.get("MPN", ""))
         placed = list(csv.DictReader(open(pos)))
 
     smd_refs = {row["Ref"] for row in placed}
 
     # ---- BOM, grouped by part ----
     groups = {}
-    for ref, (value, fp, mouser) in comps.items():
+    for ref, (value, fp, mouser, mpn_field) in comps.items():
         if NOT_PARTS.match(ref):
             continue
         if ref in THT:
             desc, note = THT[ref]
             key = ("THT", ref)
             groups[key] = {"refs": [ref], "mfr": "", "mpn": "", "value": value, "fp": fp,
-                           "desc": desc, "type": "THT", "by": "Customer", "notes": note, "mouser": ""}
+                           "desc": desc, "type": "THT", "by": "Not fitted" if ref in NOT_FITTED else "Customer", "notes": note, "mouser": ""}
             continue
         if ref not in smd_refs:
             sys.exit("%s is not in the placement file: check its footprint type" % ref)
-        notes = ""
-        if mouser:
+        notes = desc = ""
+        size = "0805" if "2012" in fp else "0603" if "1608" in fp else ""
+        if P3 and mpn_field:
+            mfr, code, desc, notes = P3_MPN[mpn_field]
+            mpn = code or mpn_field
+        elif mouser:
             prefix, _, rest = mouser.partition("-")
             mfr = MOUSER_MFR.get(prefix, "")
             mpn, notes = MPN_FIX.get(mouser, (rest, ""))
             if not mfr:
                 notes = ("Check: unknown Mouser prefix %s. " % prefix) + notes
-        elif value in GENERIC:
+        elif P3 and (value, size) in P3_GENERIC:
+            mfr, mpn, notes = P3_GENERIC[value, size]
+        elif not P3 and value in GENERIC:
             mfr, mpn, notes = GENERIC[value]
         else:
             sys.exit("%s (%s) has no part number and no generic entry" % (ref, value))
         # Generic parts group by what they are, not the schematic's label
-        group_value = "LED" if value in ("LED0", "LED1") else value
-        key = ("SMD", mfr, mpn, group_value, fp)
+        group_value = "LED" if value in ("LED0", "LED1") or (P3 and value == "GRN") else value
+        # (Rev P3 uses two footprint names for the same 0603 parts)
+        key = ("SMD", mfr, mpn) if P3 else ("SMD", mfr, mpn, group_value, fp)
         g = groups.setdefault(key, {"refs": [], "mfr": mfr, "mpn": mpn, "value": group_value, "fp": fp,
-                                    "desc": "", "type": "SMD", "by": "Assembler", "notes": notes,
+                                    "desc": desc, "type": "SMD", "by": "Assembler", "notes": notes,
                                     "mouser": mouser})
+        g["mouser"] = g["mouser"] or mouser
         g["refs"].append(ref)
 
     rows = []

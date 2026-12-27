@@ -1,0 +1,43 @@
+Item,Qty,Designators,Manufacturer,Manufacturer Part Number,Description,Value,Footprint,Type,Fitted by,Mouser,Notes
+1,16,C1 C2 C9 C10 C11 C12 C13 C15 C16 C17 C18 C19 C34 C47 C48 C56,TDK,CGA3E1X7R1C105K080AC,Capacitor 1u 0603,1u,CAPC1608X100,SMD,Assembler,810-CGA3E1X7R1C105AC,
+2,29,C3 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C49 C50 C54 C55,Samsung Electro-Mechanics,CL10B104KB8NNNC,Capacitor 0.1uF 0603,0.1uF,CAPC1608X100,SMD,Assembler,,Any 0.1 uF X7R 0603 rated 16 V or more is fine
+3,8,C4 C5 C6 C7 C8 C14 C20 C21,Samsung Electro-Mechanics,CL10A475KP8NNNC,Capacitor 4.7u 0603,4.7u,CAPC1608X100,SMD,Assembler,187-CL10A475KP8NNNC,
+4,1,C51,Samsung Electro-Mechanics,CL21A475KAQNNNE,Capacitor 4.7uF 0805,4.7uF,C_0805_2012Metric,SMD,Assembler,,
+5,2,C52 C53,Samsung Electro-Mechanics,CL10C150JB8NNNC,Capacitor 15pF 0603,15pF,C_0603_1608Metric,SMD,Assembler,,"Crystal load: must be C0G/NP0, 5% or better"
+6,3,D1 D2 D4,Lite-On,LTST-C190GKT,"LED, 0603",LED,LEDM1608X50,SMD,Assembler,,Any green 0603 LED is fine
+7,1,D3,Nexperia,PMEG10010ELRX,"Schottky diode 1 A 100 V, SOD-123F",PMEG10010ELR,SOD3716X117,SMD,Assembler,771-PMEG10010ELRX,
+8,1,J3,Hirose,DM3AT-SF-PEJM5(40),microSD socket,SDCARD_DM3AT-SF-PEJM5,microSD_HC_Hirose_DM3AT-SF-PEJM5,SMD,Assembler,798-DM3AT-SF-PEJM540,"Check: Mouser code ends in 40, Hirose's packaging variant"
+9,1,J5,Korean Hroparts Elec (HRO),TYPE-C-31-M-12,"USB-C receptacle, USB 2.0, 16-pin",USB_C,USB_C_Receptacle_HRO_TYPE-C-31-M-12,SMD,Assembler,,LCSC C165948
+10,13,R1 R4 R8 R9 R10 R11 R14 R31 R32 R36 R38 R40 R43,Yageo,RC0603FR-0710KL,Resistor 10K 0603,10K,RESC1608X55,SMD,Assembler,603-RC0603FR-0710KL,
+11,5,R2 R3 R20 R21 R22,Yageo,RC0603FR-0710RL,Resistor 10 0603,10,RESC1608X55,SMD,Assembler,603-RC0603FR-0710RL,
+12,2,R5 R6,Yageo,RC0603FR-07100RL,Resistor 100 0603,100,RESC1608X55,SMD,Assembler,603-RC0603FR-07100RL,
+13,3,R7 R33 R34,Yageo,RC0603FR-071KL,Resistor 1K 0603,1K,RESC1608X55,SMD,Assembler,603-RC0603FR-071KL,
+14,2,R12 R13,Yageo,RC0603FR-07470RL,Resistor 470 0603,470,RESC1608X55,SMD,Assembler,603-RC0603FR-07470RL,
+15,4,R15 R16 R17 R18,Yageo,RC0603FR-0747KL,Resistor 47K 0603,47K,RESC1608X55,SMD,Assembler,603-RC0603FR-0747KL,
+16,1,R19,Yageo,RC0805FR-070RL,Resistor 0 0805,0,RESC2012X55,SMD,Assembler,603-RC0805FR-070RL,
+17,2,R24 R25,Yageo,RC0603FR-0727RL,Resistor 27 0603,27,R_0603_1608Metric,SMD,Assembler,,
+18,2,R26 R27,Yageo,RC0603FR-075K1L,Resistor 5.1K 0603,5.1K,R_0603_1608Metric,SMD,Assembler,,
+19,3,R28 R29 R30,Yageo,RC0603FR-0733RL,Resistor 33 0603,33,R_0603_1608Metric,SMD,Assembler,,
+20,1,R35,Yageo,RC0603FR-07330RL,Resistor 330 0603,330,R_0603_1608Metric,SMD,Assembler,,
+21,2,R37 R39,Yageo,RC0603FR-0715KL,Resistor 15K 0603,15K,R_0603_1608Metric,SMD,Assembler,,
+22,2,R41 R42,Yageo,RC0603FR-07220RL,Resistor 220 0603,220,R_0603_1608Metric,SMD,Assembler,,
+23,1,SW1,Omron,B3U-1000P,"Tactile switch, 2-pin SMD",BOOTSEL,SW_SPST_B3U-1000P,SMD,Assembler,,
+24,1,U1,Lattice Semiconductor,ICE40HX4K-TQ144,"FPGA, iCE40 HX4K, TQFP-144",ICE40HX4K-TQ144,TSQFP50P2200X2200X160-144,SMD,Assembler,842-ICE40HX4K-TQ144,
+25,1,U2,Microchip Technology,SST26VF080A-104I/SN,"SPI flash 8 Mbit, SOIC-8 (FPGA configuration)",SST26VF080A-104I/SN,SOP127P620X175-8,SMD,Assembler,579-26VF080A-104I/SN,
+26,1,U3,Diodes Incorporated,APX803S00-29SA-7,"Reset supervisor 2.93 V, SOT-23",APX803S00-29SA-7,SOT95P230X117-3,SMD,Assembler,621-APX803S00-29SA-7,
+27,1,U4,Diodes Incorporated,AP2114HA-3.3TRG1,"LDO 3.3 V, SOT-223",AP2114HA-3.3,SOT230P700X170-3,SMD,Assembler,621-AP2114HA-3.3TRG1,
+28,1,U5,Diodes Incorporated,AP2114HA-1.2TRG1,"LDO 1.2 V, SOT-223",AP2114HA-1.2,SOT230P700X170-3,SMD,Assembler,621-AP2114HA-1.2TRG1,
+29,6,U6 U7 U8 U9 U10 U14,Texas Instruments,SN74LVC8T245PWR,"Dual-supply octal transceiver, TSSOP-24",74LVC8T245,TSOP65P640X120-24,SMD,Assembler,595-SN74LVC8T245PWR,
+30,1,U11,Toshiba,74LCX07FT,"Hex open-drain buffer, TSSOP-14",74LCX07,TSOP65P640X110-14,SMD,Assembler,757-74LCX07FTAE,Check: Mouser code adds a packaging suffix (AE)
+31,1,U12,Toshiba,74VHCT125AFT,"Quad tri-state buffer, TSSOP-14",74VHCT125,TSOP65P640X110-14,SMD,Assembler,757-74VHCT125AFT,
+32,2,U15 U16,Texas Instruments,SN74CBTLV3257PWR,"Quad 2:1 bus switch, TSSOP-16",74CBTLV3257,TSSOP-16_4.4x5mm_P0.65mm,SMD,Assembler,,
+33,1,U17,STMicroelectronics,USBLC6-2SC6,"USB ESD protection, SOT-23-6",USBLC6-2SC6,SOT-23-6,SMD,Assembler,,
+34,1,U18,Texas Instruments,LM66100DCKR,"Ideal diode, SC-70-6",LM66100,SOT-363_SC-70-6,SMD,Assembler,,
+35,1,U19,Raspberry Pi,SC0914(7),"Microcontroller RP2040, QFN-56",RP2040,QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm,SMD,Assembler,,SC0914(13) is the same chip on a larger reel
+36,1,U20,Winbond,W25Q16JVSSIQ,"SPI flash 16 Mbit, SOIC-8 208 mil (RP2040 firmware)",W25Q16JVSS,SOIC-8_5.3x5.3mm_P1.27mm,SMD,Assembler,,"Listed as obsolete by Digi-Key but still stocked. W25Q32JVSSIQ, W25Q64JVSSIQ or W25Q128JVSIQ (same package and pinout) can replace it"
+37,1,U21,AP Memory,APS6404L-3SQR-SN,"QSPI PSRAM 64 Mbit 3.3 V, SOIC-8 150 mil",APS6404L-3SQR-SN,SOIC-8_3.9x4.9mm_P1.27mm,SMD,Assembler,,3.3 V part (-3SQR)
+38,1,X1,ECS Inc.,ECS-2333-100-BN-TR,Oscillator 10 MHz,ASE-xxxMHz,XTAL320X250X120-4,SMD,Assembler,520-ECS-2333-100-BNT,"Check: 10 MHz 3.3 V oscillator, 3.2 x 2.5 mm; Mouser code drops the -TR punctuation"
+39,1,Y1,Abracon,ABM8-272-T3,"Crystal 12 MHz, 10 pF, 3.2 x 2.5 mm",12MHz,Crystal_SMD_3225-4Pin_3.2x2.5mm,SMD,Assembler,,Do not substitute without asking
+40,1,J2,,,"2x4 pin header, 2.54 mm",PROG,PinHeader_2x04_P2.54mm_Vertical,THT,Not fitted,,Leave empty: spare FPGA flash programming header
+41,1,J6,,,"1x5 pin header, 2.54 mm",SWD (not fitted),PinHeader_1x05_P2.54mm_Vertical,THT,Not fitted,,Leave empty: RP2040 debug (SWD) header
+42,1,J7,,,"1x2 pin header, 2.54 mm",FRONT LED,PinHeader_1x02_P2.54mm_Vertical,THT,Customer,,Optional: for a front-panel activity LED

@@ -5,8 +5,9 @@ RP2040 pins do what, the new circuit blocks, and how the FPGA design and
 firmware support them. Status: the FPGA side is done and simulated (`make
 BOARD=p3`, `./run_sim72.sh p3`); the schematic is drawn and checked
 against this document (`pcb_p3/`, see [Schematic](#schematic)); the board
-has every part placed and Rev P2's routing kept, and the new routing is
-being done by hand.
+is routed, passes KiCad's design rule check with no messages, and is ready
+to order (see [Fab files](#fab-files)). No Rev P3 board has been built yet,
+and the RP2040 has no firmware yet.
 
 ## Block diagram
 
@@ -242,3 +243,25 @@ card detect has two names, `SD_SWITCH` (the SDCard sheet's pin) and
   is wired (except `addr_sel_in_l`, unconnected on the 72-pin boards by
   design) while the Teensy's other pins are not. Swapping two labels makes
   it fail.
+
+## Fab files
+
+`tools/make_assembly.py p3` runs KiCad's design rule check and, if it finds
+nothing, writes these to `pcb_p3/fab/`:
+
+- `DifNif-RevP3.zip`: Gerber and drill files, the same 11 as Rev P2
+- `DifNif-RevP3-BOM.csv`: the parts list
+- `DifNif-RevP3-positions.csv`: the placement file
+
+Run it again after any change to the board or schematic. When ordering:
+
+- **Board:** 2 layers, 1.6 mm FR-4, 99 x 93 mm, gold fingers on the edge
+  connector with a 30 degree bevel, all parts on the top side. The outline,
+  slot and fingers are Rev P2's; its notes in
+  [formfactor-review.md](formfactor-review.md), "Fab files", apply here too.
+- **Leave J2 and J6 empty.** J7 (front-panel LED) is optional and fitted by
+  hand.
+- **U20's flash (W25Q16JVSSIQ)** is listed as obsolete by Digi-Key, but
+  still stocked; the parts list names replacements in the same package.
+- **The first boards come blank:** the RP2040 goes on over USB (hold BOOTSEL
+  while plugging in), and then programs the FPGA's flash.
