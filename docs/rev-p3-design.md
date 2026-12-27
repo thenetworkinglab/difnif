@@ -39,7 +39,7 @@ Rev P2's pins (`verilog/difnif.pcf`) without the Teensy's 25, plus these
 |---|---|---|---|
 | `data_dir_hi` | 135 | out | U7 DIR (pin 2), instead of `data_dir` |
 | `uart_tx` | 25 | out | RP2040 GPIO5 (UART1 RX) |
-| `uart_rx` | 26 | in (pull-up) | RP2040 GPIO4 (UART1 TX) |
+| `uart_rx` | 26 | in (pull-up) | RP2040 GPIO4 (UART1 TX); low until its firmware runs, which `soc.v` ignores |
 | `sd_req` | 33 | in | RP2040 GPIO8: wants the SD card |
 | `sd_rel` | 34 | out | RP2040 GPIO9: the FPGA has let it go |
 | `pfail` | 31 | in | RP2040 GPIO10: the PS/2's 5 V is failing |
@@ -159,7 +159,12 @@ Handover (`fw/esdi.c`, `card_handover()`):
    again (it may have been replaced or moved).
 
 While the card is lent, the drive answers commands with a device error
-rather than hanging. Simulated in `difnif72_t.v`'s `test_p3_handover`.
+rather than hanging. Simulated in `difnif72_t.v`'s `test_p3_handover`, and
+with the RP2040's own firmware and the switches by `rp2040/sim/sim.sh system`
+([rp2040.md](rp2040.md)).
+
+The FPGA's CMD and D0-D3 pins have their internal pull-ups on, since nothing
+else holds them while the switches point the other way.
 
 ## U7's direction
 

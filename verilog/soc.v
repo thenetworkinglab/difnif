@@ -432,6 +432,7 @@ module soc #(
     reg [7:0]  rx_sh = 8'h00;
     reg [7:0]  rx_byte = 8'h00;
     reg        rx_have = 1'b0;
+    reg        rx_idle = 1'b0;    // the line has been high since the last character
 
     always @(posedge clk) begin
         rx_s <= {rx_s[0], uart_rx};
@@ -440,6 +441,7 @@ module soc #(
             uart_tx <= 1'b1;
             rx_bits <= 4'd0;
             rx_have <= 1'b0;
+            rx_idle <= 1'b0;
         end else begin
             // Transmit
             if (wr && is_misc && rn == 4'd0 && tx_ready) begin
@@ -456,10 +458,15 @@ module soc #(
                     if (tx_div == 8'd1) tx_bits <= tx_bits - 4'd1;
                 end
             end
-            // Receive: start bit, then sample each bit in its middle
+            // Receive: start bit, then sample each bit in its middle. With no
+            // stop bit it's not a character: Rev P3's USB chip holds the line
+            // low until its firmware runs
             if (rd && is_misc && rn == 4'd0) rx_have <= 1'b0;
             if (rx_bits == 4'd0) begin
-                if (!rx_s[1]) begin
+                if (rx_s[1]) begin
+                    rx_idle <= 1'b1;
+                end else if (rx_idle) begin
+                    rx_idle <= 1'b0;
                     rx_bits <= 4'd10;
                     rx_div <= BAUD_DIV / 2;
                 end
@@ -470,7 +477,7 @@ module soc #(
                 rx_bits <= rx_bits - 4'd1;
                 if (rx_bits == 4'd10 && rx_s[1]) rx_bits <= 4'd0;   // false start
                 else if (rx_bits != 4'd10 && rx_bits != 4'd1) rx_sh <= {rx_s[1], rx_sh[7:1]};
-                else if (rx_bits == 4'd1) begin
+                else if (rx_bits == 4'd1 && rx_s[1]) begin
                     rx_byte <= rx_sh;
                     rx_have <= 1'b1;
                 end

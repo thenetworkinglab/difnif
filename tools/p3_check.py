@@ -255,10 +255,9 @@ def main():
     # Teensy's old pins it doesn't use are not
     pcf = {}
     for line in open(os.path.join(ROOT, 'verilog', 'difnif_p3.pcf')):
-        w = line.split()
-        if w[:1] == ['set_io']:
-            w = [x for x in w[1:] if not x.startswith('-')]
-            pcf[w[1]] = w[0]
+        w = line.split('#')[0].split()
+        if w[:1] == ['set_io']:         # set_io [-pullup yes] signal pin
+            pcf[w[-1]] = w[-2]
     for pin, sig in sorted(pcf.items(), key=lambda x: int(x[0])):
         if sig == 'addr_sel_in_l':
             continue    # unconnected on the 72-pin boards: FULLADDR (R22) decodes on the card

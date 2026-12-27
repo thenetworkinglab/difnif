@@ -15,6 +15,6 @@
 
 #define CFG_TUD_CDC_RX_BUFSIZE  256
 #define CFG_TUD_CDC_TX_BUFSIZE  2048
-#define CFG_TUD_MSC_EP_BUFSIZE  512     // one sector at a time
+#define CFG_TUD_MSC_EP_BUFSIZE  16384   // SD cards write many blocks at once far faster
 
 #endif

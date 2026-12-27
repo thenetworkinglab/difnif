@@ -192,7 +192,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         # verilog/Makefile's PNR_SEED defaults
-        seed = args.seed if args.seed is not None else (10 if args.p3 else 4 if args.cpu else None)
+        seed = args.seed if args.seed is not None else (5 if args.p3 else 4 if args.cpu else None)
         report, sdf = build(tmp, args.pos, args.probes, args.cpu, seed, args.p3)
         fmax = {k: v["achieved"] for k, v in json.load(open(report)).get("fmax", {}).items()}
         find_gbufs(sdf)

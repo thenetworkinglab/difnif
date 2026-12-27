@@ -34,6 +34,9 @@
 //   N_ITER       values sent through each mailbox
 //
 // Build with -DMCA_USE_POS to test with the POS registers enabled.
+// Build with -DUSBCHIP (and DIFNIF_P3) for Rev P3 with its USB chip: the
+// RP2040's own firmware, the SD card's bus switches, and a computer on the
+// USB cable (rp2040/sim/sim.sh system).
 // Pass +vcd to write difnif72_t.vcd.
 //
 // Prints one "RESULT:" line at the end for run_sim72.sh.
@@ -226,11 +229,26 @@ module difnif72_t;
     wire [15:0] tn_d = tn_drive ? tn_dout : 16'bz;
 `ifdef DIFNIF_CPU
     // Keys for the processor's serial monitor, on line 6 (1 Mbaud, 8N1)
+`ifdef DIFNIF_P3
+    // From the RP2040, whose pull-down holds the line low until its firmware
+    // runs. Here that's well after the FPGA's firmware starts to take keys
+    // (Yosys's SB_IO reads x until its pin first changes, hence the edge.)
     reg cpu_rx = 1'b1;
+    initial begin
+        #100 cpu_rx = 1'b0;
+        #11000000 cpu_rx = 1'b1;
+    end
+`else
+    reg cpu_rx = 1'b1;
+`endif
     assign tn_d[6] = cpu_rx;
     task automatic cpu_key(input [7:0] k);
         integer i;
         begin
+            if (!cpu_rx) begin
+                wait (cpu_rx);
+                #10000;
+            end
             cpu_rx = 1'b0;
             #1000;
             for (i = 0; i < 8; i = i + 1) begin
@@ -252,7 +270,12 @@ module difnif72_t;
     wire [3:0] sd_d;
 
 `ifdef DIFNIF_P3
+`ifdef USBCHIP
+    wire sd_req, pfail, sd_sel, usb_tx;
+`else
     reg  sd_req = 1'b0;         // the RP2040 asking for the SD card
+    wire pfail = 1'b0;
+`endif
     wire sd_rel;
     wire [3:0] ps_d;            // the QSPI PSRAM's data lines, pulled up as on the board
     pullup (ps_d[0]);
@@ -298,10 +321,14 @@ module difnif72_t;
         // lines 7 and 6 carried, so the log and key tasks work unchanged
         .data_dir_hi(f_data_dir_hi),
         .uart_tx(tn_d[7]),
+`ifdef USBCHIP
+        .uart_rx(usb_tx),
+`else
         .uart_rx(cpu_rx),
+`endif
         .sd_req(sd_req),
         .sd_rel(sd_rel),
-        .pfail(1'b0),
+        .pfail(pfail),
         .ps_clk(),
         .ps_cs_l(),
         .ps_d(ps_d),
@@ -330,8 +357,25 @@ module difnif72_t;
     pullup (sd_d[1]);
     pullup (sd_d[2]);
     pullup (sd_d[3]);
+`ifdef USBCHIP
+    // Rev P3: the bus switches between the card, the FPGA (whose pins have
+    // their own pull-ups, above) and the USB chip
+    wire [5:0] card_bus, usb_bus;
+    reg        vbus = 1'b0;             // a computer on the USB cable
+    integer    ps2_mv = 5000;           // the PS/2's 5 V, in mV
+    pullup pcard [4:0] (card_bus[5:1]);
+    assign (weak1, weak0) card_bus[0] = 1'b0;   // stays put while the switch moves
+    sdswitch usw (.s(sd_sel), .a(card_bus), .b1({sd_d, sd_cmd, sd_clk}), .b2(usb_bus));
+    usbchip #(.PHASE(SEED * 0.7)) uchip (
+        .vbus(vbus), .ps2_mv(ps2_mv), .uart_tx(usb_tx), .uart_rx(tn_d[7]), .cdone(1'b1),
+        .sd_req(sd_req), .sd_rel(sd_rel), .pfail(pfail), .sd_sel(sd_sel),
+        .sd_clk(usb_bus[0]), .sd_cmd(usb_bus[1]), .sd_d(usb_bus[5:2]));
+    sdcard_model #(.MEM_BLOCKS(`MEM_BLOCKS), .CARD_BLOCKS(`CARD_BLOCKS), .IMAGE(`SDIMG))
+        card (.sd_clk(card_bus[0]), .cmd(card_bus[1]), .dat(card_bus[5:2]));
+`else
     sdcard_model #(.MEM_BLOCKS(`MEM_BLOCKS), .CARD_BLOCKS(`CARD_BLOCKS), .IMAGE(`SDIMG))
         card (.sd_clk(sd_clk), .cmd(sd_cmd), .dat(sd_d));
+`endif
 
     reg [8*120-1:0] log_line = 0;
     initial begin : fw_log
@@ -400,6 +444,7 @@ module difnif72_t;
         begin
             if (test_errors) tests_failed = tests_failed + 1;
             $display("%-4s %0s", test_errors ? "FAIL" : "ok", test_name);
+            $fflush;
         end
     endtask
 
@@ -1823,6 +1868,7 @@ module difnif72_t;
         integer k, bad;
         begin
             begin_test(name);
+            if (n > 16) fail("test error: more than dma_buf holds");
             if (write) for (k = 0; k < n * 256; k = k + 1) dma_buf[k] = pattern(k, 16'h5EC7) ^ (rba << 4);
             cblk[0] = write ? 16'h4602 : 16'h4601;
             cblk[1] = n;
@@ -1898,7 +1944,172 @@ module difnif72_t;
         end
     endtask
 
-`ifdef DIFNIF_P3
+`ifdef USBCHIP
+    // Rev P3 with its USB chip and a computer. The PS/2 off is its 5 V gone
+    // and, as the worst the FPGA might then see, a channel reset
+    localparam PLUG = 1, READY = 3, CAPACITY = 4, READ = 5, WRITE = 6, EJECT = 7, KEY = 8;
+
+    task usb_op(input integer what, input integer lun, input integer lba, input integer n);
+        begin
+            $usb_op(what, lun, lba, n);
+            while ($usb_busy) #1000;
+        end
+    endtask
+
+    task usb_wait(input ready, input integer ms);
+        integer t;
+        begin
+            usb_op(READY, 1, 0, 0);
+            for (t = 0; t < ms * 4 && ($usb_result == 0) != ready; t = t + 1) begin
+                #250000;
+                usb_op(READY, 1, 0, 0);
+            end
+            if (($usb_result == 0) != ready) fail(ready ? "the USB drive isn't ready" : "the USB drive is still there");
+        end
+    endtask
+
+    task ps2_off;
+        begin
+            refresh_on = 1'b0;
+            #20000 h_chreset = 1'b1;
+            for (ps2_mv = 5000; ps2_mv > 0; ps2_mv = ps2_mv - 100) #20000;
+        end
+    endtask
+
+    task ps2_power;                 // coming up, still in reset
+        for (ps2_mv = 0; ps2_mv < 5000; ps2_mv = ps2_mv + 100) #20000;
+    endtask
+
+    task ps2_boot;
+        begin
+            #1000000 h_chreset = 1'b0;
+            #1000 t_next_cmd = $realtime;
+            pos_out(2, 8'b0_1_0011_0_1);
+            #2000 refresh_on = 1'b1;
+            test_cpu_reset("PS/2 on: reset complete", 0);
+        end
+    endtask
+
+    // Drive blocks through the USB drive, against the card
+    task usb_blocks(input write, input integer rba, input integer n, input string name);
+        integer k, bad;
+        begin
+            begin_test(name);
+            for (k = 0; k < n * 512; k = k + 1) $usb_put(k, write ? (k * 11 + (k >> 8) + rba) & 255 : 0);
+            usb_op(write ? WRITE : READ, 1, img_blk(rba), n);
+            if ($usb_result != 0) fail($sformatf("result %0d, sense %h", $usb_result, $usb_sense));
+            bad = 0;
+            for (k = 0; k < n * 512; k = k + 1)
+                if ($usb_get(k) !== {24'd0, card.mem[img_blk(rba) * 512 + k]}) bad = bad + 1;
+            if (bad) fail($sformatf("%0d bytes differ from the card", bad));
+            end_test;
+        end
+    endtask
+
+    // Three scenarios, chosen with +part=1, 2 or 3, to run side by side
+    task usb_system;
+        integer k, part;
+        begin
+            if (!$value$plusargs("part=%d", part)) part = 1;
+            if (part == 1) usb_and_back;
+            if (part == 2) usb_cut_short;
+            if (part == 3) usb_quick_boot;
+            #3000000;
+            begin_test("neither the card nor the USB chip saw anything wrong");
+            if (card.errors) fail($sformatf("%0d errors from the card model", card.errors));
+            if ($chip_errors != 0) fail($sformatf("%0d errors from the USB chip model", $chip_errors));
+            end_test;
+        end
+    endtask
+
+    task usb_and_back;
+        integer k;
+        begin
+            begin_test("USB plugged in with the PS/2 on: it hasn't got the card");
+            vbus = 1'b1;
+            usb_op(PLUG, 0, 0, 0);
+            if ($usb_result != 2) fail($sformatf("USB set-up: %0d", $usb_result));
+            #5000000 usb_wait(0, 1);
+            if (sd_req || sd_sel) fail("it asked for the card");
+            end_test;
+            test_cpu_rw(0, 16, 8, "the PS/2 reads with USB plugged in");
+            begin_test("the FPGA's log arrives on the USB serial port, and keys go back");
+            if (!$usb_said("SD card ready")) fail("no start-up log");
+            usb_op(KEY, 0, 10, 0);
+            #6000000 if (!$usb_said("drive blocks")) fail("no answer to a key");
+            end_test;
+
+            begin_test("PS/2 off: the FPGA lets go of the card and USB has it");
+            ps2_off;
+            usb_wait(1, 60);
+            if (!sd_rel || !sd_sel) fail("not through the handover");
+            #1000000 if (!$usb_said("SD card lent to USB")) fail("the FPGA didn't say so");
+            end_test;
+            usb_blocks(0, 40, 8, "USB reads 8 blocks of disk0.img");
+            usb_blocks(1, 40, 8, "USB writes 8 blocks of disk0.img");
+            usb_blocks(1, 1000, 40, "USB writes 40 more");
+            begin_test("PS/2 on: the FPGA has the card back before the reset ends");
+            ps2_power;
+            #500000 if (sd_req || sd_sel) fail("USB still has it");
+            for (k = 0; k < 400 && sd_rel; k = k + 1) #5000;
+            if (sd_rel) fail("the FPGA hasn't taken it");
+            usb_wait(0, 1);
+            end_test;
+            #15000000 ps2_boot;
+            test_cpu_config;
+            test_cpu_rw(0, 40, 8, "the PS/2 reads what USB wrote");
+            test_cpu_rw(0, 1000, 16, "and the other 40: 16");
+            test_cpu_rw(0, 1016, 16, "and the other 40: 16 more");
+            test_cpu_rw(0, 1032, 8, "and the other 40: the last 8");
+            test_cpu_rw(1, 200, 8, "the PS/2 writes 8 blocks");
+            begin_test("PS/2 off again");
+            ps2_off;
+            usb_wait(1, 60);
+            end_test;
+            usb_blocks(0, 200, 8, "USB reads what the PS/2 wrote");
+        end
+    endtask
+
+    task usb_cut_short;
+        integer k;
+        begin
+            begin_test("PS/2 off: USB has the card");
+            vbus = 1'b1;
+            usb_op(PLUG, 0, 0, 0);
+            ps2_off;
+            usb_wait(1, 60);
+            end_test;
+            begin_test("PS/2 on during a long USB write: it's cut short");
+            for (k = 0; k < 200 * 512; k = k + 1) $usb_put(k, 8'h3C);
+            $usb_op(WRITE, 1, img_blk(1200), 200);
+            #3000000 ps2_power;
+            while ($usb_busy) #1000;
+            if ($usb_result != 1 || $usb_sense != 16'h023A) fail("not refused with 'no medium'");
+            #500000 if (sd_req || sd_sel) fail("USB still has it");
+            end_test;
+            #15000000 ps2_boot;
+            test_cpu_rw(0, 40, 8, "the PS/2 reads after that");
+        end
+    endtask
+
+    task usb_quick_boot;
+        begin
+            // The shortest there could be: the PS/2 is up while the FPGA is
+            // still starting the card again
+            begin_test("PS/2 off: USB has the card");
+            vbus = 1'b1;
+            usb_op(PLUG, 0, 0, 0);
+            ps2_off;
+            usb_wait(1, 60);
+            end_test;
+            ps2_power;
+            ps2_boot;
+            test_cpu_rw(0, 40, 8, "a read as soon as the PS/2 can");
+            test_cpu_rw(1, 48, 8, "and a write");
+            test_cpu_rw(0, 48, 8, "read back");
+        end
+    endtask
+`elsif DIFNIF_P3
     // Rev P3: the RP2040 borrows the SD card (USB drive, PS/2 off) and gives
     // it back. Meanwhile disk commands fail; afterwards the firmware has
     // started the card again (the model is power-cycled, as the RP2040 would
@@ -2042,6 +2253,9 @@ module difnif72_t;
         refresh_on = 1'b1;
         test_cpu_reset("reset complete after power-on", 0);
         test_cpu_config;
+`ifdef USBCHIP
+        usb_system;
+`else
         test_cpu_diag;
         test_cpu_rw(0, 16, 8, "read 8 sectors");
         test_cpu_rw(0, 0, 1, "read 1 sector");
@@ -2080,6 +2294,7 @@ module difnif72_t;
         begin_test("SD card model reports no errors");
         if (card.errors) fail($sformatf("%0d errors from the card model", card.errors));
         end_test;
+`endif
 `else
         test_pos;
         test_reset_state;

@@ -45,11 +45,12 @@ PNR_FLAGS += --no-promote-ce
 # A fixed placement seed, so the same source gives the same image. Chosen
 # for room on all three of the processor's 50 MHz clock (nextpnr's
 # estimate), T22 and T54, which tools/timing_budget.py checks for the same
-# seed (seeds 1-16 searched 2026-11-24 with oss-cad-suite 20260922; the
-# clock reaches 50-54 MHz depending on the seed). Keep timing_budget.py's
+# seed (seeds 1-16 searched 2026-11-24 with oss-cad-suite 20260922, and
+# 1-24 for p3 on 2026-12-27 with 20261124, where 5 passes with both; the
+# clock reaches 47-55 MHz depending on the seed). Keep timing_budget.py's
 # defaults in step.
 ifeq ($(BOARD),p3)
-PNR_SEED ?= 10
+PNR_SEED ?= 5
 else
 PNR_SEED ?= 4
 endif

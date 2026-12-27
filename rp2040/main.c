@@ -12,15 +12,15 @@
 // The flash's SPI lines and CRESET are left alone except while an image is
 // being written, so the FPGA boots by itself as if this chip weren't there.
 //
-// Not here yet: the SD card as a drive, and watching the PS/2's 5 V (Rev P3
-// only; SD_SEL stays an input, so its pull-down gives the FPGA the card).
+// Rev P3 only (make BOARD=p3): while the PS/2 is off, the SD card is a second
+// drive (share.c), and the FPGA is told when the PS/2's 5 V is failing.
 //
 // This file is part of a fork of DifNif; CERN-OHL-S-2.0.
 
-#include <stdio.h>
-#include <string.h>
-
 #include "bsp/board_api.h"
+#if DIFNIF_P3
+#include "hardware/adc.h"
+#endif
 #include "hardware/irq.h"
 #include "hardware/spi.h"
 #include "hardware/sync.h"
@@ -29,8 +29,11 @@
 #include "pico/stdlib.h"
 #include "tusb.h"
 
-#include "ghostfat.h"
+#include "drives.h"
 #include "loader.h"
+#if DIFNIF_P3
+#include "share.h"
+#endif
 
 #define PIN_CIPO    0       // SPI0, to the FPGA's configuration flash
 #define PIN_CS      1
@@ -40,6 +43,14 @@
 #define PIN_RX      5
 #define PIN_CRESET  6       // only ever pulled low, never driven high
 #define PIN_CDONE   7
+
+// Rev P3 only
+#define PIN_SD_REQ  8       // ask the FPGA for the SD card
+#define PIN_SD_REL  9       // it has let go
+#define PIN_PFAIL   10      // tell it the PS/2's 5 V is failing
+#define PIN_SD_SEL  11      // bus switches: low = FPGA (and a pull-down), high = us
+#define PIN_VBUS    22      // a computer's 5 V is there (10k/15k divider)
+#define PIN_PS2_5V  26      // the PS/2's 5 V (10k/15k divider), ADC input 0
 
 #define SPI_HZ      8000000     // slow enough for jumper wires
 #define LOG_BAUD    1000000
@@ -178,101 +189,49 @@ void tud_cdc_line_coding_cb(uint8_t itf, cdc_line_coding_t const *lc)
     if (lc->bit_rate == 1200) reset_usb_boot(0, 0);
 }
 
-// ---- Drive ----
+#if DIFNIF_P3
+// ---- Rev P3: the SD card and the two supplies (for share.c) ----
 
-static uint32_t t_write;            // the last write to the drive
-static bool drive_out;              // pretending the disk has been taken out
-static uint32_t t_out;
+static bool vbus = true;            // TinyUSB starts out connected
 
-static const char *info_text(void)
+uint32_t hw_ps2_mv(void) { return adc_read() * 3300u / 4096 * 25 / 15; }
+bool hw_usb_ready(void) { return vbus && tud_mounted(); }
+bool hw_sd_released(void) { return gpio_get(PIN_SD_REL); }
+void hw_sd_ask(bool ask) { gpio_put(PIN_SD_REQ, ask); }
+void hw_sd_switch(bool to_usb) { gpio_put(PIN_SD_SEL, to_usb); }
+void hw_power_failing(bool failing) { gpio_put(PIN_PFAIL, failing); }
+
+static void p3_init(void)
 {
-    static char text[1024];
-    snprintf(text, sizeof text,
-             "DifNif\r\n"
-             "======\r\n\r\n"
-             "To program the FPGA, copy a .uf2 image onto this drive.\r\n"
-             "Make one with tools/bin2uf2.py.\r\n\r\n"
-             "Last load:  %s\r\n"
-             "FPGA:       %s\r\n"
-             "Firmware:   built " __DATE__ "\r\n",
-             loader_message(), hw_fpga_running() ? "running" : "not running (CDONE is low)");
-    return text;
-}
-
-void tud_msc_inquiry_cb(uint8_t lun, uint8_t vendor[8], uint8_t product[16], uint8_t rev[4])
-{
-    (void)lun;
-    memcpy(vendor, "DifNif  ", 8);
-    memcpy(product, "FPGA image      ", 16);
-    memcpy(rev, "1.0 ", 4);
-}
-
-bool tud_msc_test_unit_ready_cb(uint8_t lun)
-{
-    if (drive_out) {
-        tud_msc_set_sense(lun, SCSI_SENSE_NOT_READY, 0x3A, 0x00);   // no medium
-        return false;
+    static const uint8_t outputs[] = { PIN_SD_REQ, PIN_PFAIL, PIN_SD_SEL };
+    for (size_t i = 0; i < sizeof outputs; i++) {
+        gpio_init(outputs[i]);              // low
+        gpio_set_dir(outputs[i], GPIO_OUT);
     }
-    return true;
+    gpio_init(PIN_SD_REL);
+    gpio_pull_down(PIN_SD_REL);
+    gpio_init(PIN_VBUS);
+    gpio_disable_pulls(PIN_VBUS);
+    adc_init();
+    adc_gpio_init(PIN_PS2_5V);
+    adc_select_input(0);
 }
 
-void tud_msc_capacity_cb(uint8_t lun, uint32_t *count, uint16_t *size)
+// The PS/2 can power us with no computer on the USB cable, or one that's
+// off: only connect (which puts 3.3 V on a data line) when its 5 V is there
+static void vbus_task(void)
 {
-    (void)lun;
-    *count = FAT_SECTORS;
-    *size = FAT_SECTOR;
-}
-
-int32_t tud_msc_read10_cb(uint8_t lun, uint32_t lba, uint32_t offset, void *buf, uint32_t n)
-{
-    static uint8_t sector[FAT_SECTOR];
-    (void)lun;
-    lba += offset / FAT_SECTOR;
-    offset %= FAT_SECTOR;
-    if (lba >= FAT_SECTORS) return -1;
-    if (n > FAT_SECTOR - offset) n = FAT_SECTOR - offset;
-    ghostfat_read(lba, sector, info_text());
-    memcpy(buf, sector + offset, n);
-    return (int32_t)n;
-}
-
-int32_t tud_msc_write10_cb(uint8_t lun, uint32_t lba, uint32_t offset, uint8_t *buf, uint32_t n)
-{
-    static uint8_t sector[FAT_SECTOR];
-    (void)lun;
-    lba += offset / FAT_SECTOR;
-    offset %= FAT_SECTOR;
-    if (lba >= FAT_SECTORS) return -1;
-    if (n > FAT_SECTOR - offset) n = FAT_SECTOR - offset;
-    memcpy(sector + offset, buf, n);
-    t_write = hw_ms();
-    if (offset + n == FAT_SECTOR) loader_sector(sector);
-    return (int32_t)n;
-}
-
-int32_t tud_msc_scsi_cb(uint8_t lun, uint8_t const cmd[16], void *buf, uint16_t n)
-{
-    (void)cmd; (void)buf; (void)n;
-    tud_msc_set_sense(lun, SCSI_SENSE_ILLEGAL_REQUEST, 0x20, 0x00);
-    return -1;
-}
-
-// After a load, take the "disk" out and put it back once the computer has
-// finished writing, so that it reads the new INFO.TXT and forgets the file
-// it thinks it stored
-static void drive_task(void)
-{
-    static unsigned seen;
+    static uint32_t t_same;
     uint32_t now = hw_ms();
 
-    if (loader_changes() != seen && !drive_out && now - t_write > 1500) {
-        seen = loader_changes();
-        drive_out = true;
-        t_out = now;
-    } else if (drive_out && now - t_out > 2500) {
-        drive_out = false;
+    if (gpio_get(PIN_VBUS) == vbus) t_same = now;
+    else if (now - t_same >= 20) {
+        vbus = !vbus;
+        if (vbus) tud_connect();
+        else tud_disconnect();
     }
 }
+#endif
 
 // ---- LED: on = FPGA running, slow blink = not running, fast = loading ----
 
@@ -312,6 +271,9 @@ int main(void)
     irq_set_enabled(UART1_IRQ, true);
     uart_set_irq_enables(uart1, true, false);
 
+#if DIFNIF_P3
+    p3_init();
+#endif
     tusb_init();
 
     unsigned seen = 0;
@@ -322,8 +284,14 @@ int main(void)
         tud_task();
         loader_poll();
         serial_task();
-        drive_task();
+        drives_poll();
         led_task();
+#if DIFNIF_P3
+        vbus_task();
+        share_poll();
+        const char *news = share_news();
+        if (news) say(news);
+#endif
 
         bool loading = loader_state() == LD_LOADING;
         bool running = !loading && hw_fpga_running();

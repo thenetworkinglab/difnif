@@ -3,6 +3,8 @@ build/
 .gitignore
 *.swp
 sim*
+!rp2040/sim/
+!rp2040/sim/sim.sh
 *.oldv
 *.blif
 

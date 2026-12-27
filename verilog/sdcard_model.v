@@ -203,6 +203,22 @@ module sdcard_model #(
         end
     endfunction
 
+    function [6:0] crc7_120;       // of a CID or CSD, over all but its last byte
+        input [127:0] d;
+        integer i;
+        reg [6:0] c;
+        reg fb;
+        begin
+            c = 7'd0;
+            for (i = 127; i >= 8; i = i - 1) begin
+                fb = c[6] ^ d[i];
+                c = {c[5:0], 1'b0};
+                if (fb) c = c ^ 7'h09;
+            end
+            crc7_120 = c;
+        end
+    endfunction
+
     function [15:0] crc16_bit;
         input [15:0] c;
         input b;
@@ -295,7 +311,8 @@ module sdcard_model #(
 
     // CID and CSD (version 2.0, C_SIZE 0: 512 KB). Bit 0 is the end bit
     // position, sent as part of the 136-bit response.
-    wire [127:0] cid = {8'h03, "DN", "DIFNF", 8'h10, 32'h12345678, 4'h0, 12'h1A7, 7'h00, 1'b1};
+    wire [127:0] cid_data = {8'h03, "DN", "DIFNF", 8'h10, 32'h12345678, 4'h0, 12'h1A7, 8'h00};
+    wire [127:0] cid = {cid_data[127:8], crc7_120(cid_data), 1'b1};
     reg [127:0] csd;
     initial begin
         csd = 128'd0;
@@ -309,6 +326,7 @@ module sdcard_model #(
         csd[45:39]   = 7'h7F;        // SECTOR_SIZE
         csd[28:26]   = 3'b010;       // R2W_FACTOR
         csd[25:22]   = 4'h9;         // WRITE_BL_LEN: 512
+        csd[7:1]     = crc7_120(csd);
         csd[0]       = 1'b1;
     end
 
