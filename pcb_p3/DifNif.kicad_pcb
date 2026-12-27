@@ -2031,7 +2031,7 @@
 			(uuid "84b3d674-c896-4b45-8754-206b7ffab72a")
 		)
 		(embedded_fonts no)
-		(model "C:/Program Files/KiCad/share/kicad/modules/packages3d/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step"
+		(model "${KISYS3DMOD}/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4989,7 +4989,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 270)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "34e48e54-a667-4fe0-b8cf-978446a858bf")
@@ -5001,7 +5001,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 270)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "b6779d97-2356-4f11-a8e8-08336f4dc4fd")
@@ -5164,7 +5164,7 @@
 			(uuid "f090e78a-5f61-462f-8bdd-3ef10c7ce1bb")
 		)
 		(embedded_fonts no)
-		(model "${KISYS3DMOD}/Resistors_SMD.3dshapes/R_0805.wrl"
+		(model "${KISYS3DMOD}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -7843,7 +7843,7 @@
 			(uuid "dcc8b3c7-e00a-4c96-92c3-7cf68574fa70")
 		)
 		(embedded_fonts no)
-		(model "C:/Program Files/KiCad/share/kicad/modules/packages3d/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step"
+		(model "${KISYS3DMOD}/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9122,7 +9122,7 @@
 			(uuid "1f8c8b79-1e65-4ecf-aee6-d02727fcb265")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_USB.3dshapes/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"
+		(model "${KISYS3DMOD}/Connector_USB.3dshapes/USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step"
 			(offset
 				(xyz 0 0 0)
 			)
