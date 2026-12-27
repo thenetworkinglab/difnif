@@ -6,8 +6,9 @@ firmware support them. Status: the FPGA side is done and simulated (`make
 BOARD=p3`, `./run_sim72.sh p3`); the schematic is drawn and checked
 against this document (`pcb_p3/`, see [Schematic](#schematic)); the board
 is routed, passes KiCad's design rule check with no messages, and is ready
-to order (see [Fab files](#fab-files)). No Rev P3 board has been built yet,
-and the RP2040 has no firmware yet.
+to order (see [Fab files](#fab-files)). No Rev P3 board has been built yet.
+The RP2040 has a first firmware, FPGA programming and the serial port, not
+yet tried on hardware ([rp2040.md](rp2040.md)).
 
 ## Block diagram
 
@@ -102,8 +103,9 @@ running, starting or held in reset:
   watch CDONE.
 - U3 (APX803) has an open-drain output, so it and the RP2040 can both pull
   CRESET low.
-- The configuration flash (U2, SST26VF080A) powers up with every block
-  write-protected: send ULBPR (0x98, after a write enable) before erasing.
+- The configuration flash (U2, SST26VF080A) powers up write-protected:
+  write 0 to its status register (after a write enable) before erasing, as
+  `iceprog -p` does on Rev P2.
 
 ## Power
 

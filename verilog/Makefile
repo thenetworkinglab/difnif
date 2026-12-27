@@ -95,6 +95,11 @@ prog: $(ODIR)/$(PROJ).binm
 #	iCEburn  -e -v -w  $<
 	iceprog -p $<
 
+# The image as a UF2 file, to copy onto the USB chip's DIFNIF drive
+# (docs/rp2040.md)
+uf2: $(ODIR)/$(PROJ).binm
+	python3 ../tools/bin2uf2.py $< $(ODIR)/$(PROJ)-$(notdir $(ODIR)).uf2
+
 sudo-prog: $(ODIR)/$(PROJ).bin
 	@echo 'Executing prog as root!!!'
 	iCEburn  -e -v -w  $<
@@ -112,7 +117,7 @@ reset:
 # Don't delete individual images
 PRECIOUS: $(addsuffix .bin, $(addprefix $(ODIR)/,$(IMAGES)))
 
-.PHONY: all prog clean reset
+.PHONY: all prog uf2 clean reset
 
 $(ODIR):
 	mkdir -p $@
