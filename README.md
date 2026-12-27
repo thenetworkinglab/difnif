@@ -77,7 +77,8 @@ copies of all disk images.
 This needs surface-mount assembly (an assembly service will do it), a
 computer with the open-source FPGA tools, and an FTDI FT232H adapter. These
 steps are for the FPGA-only build; the Teensy build differs in steps 4 to 6
-(see below).
+(see below). They are for Rev P2; Rev P3, which is programmed over its own
+USB port, has [its own steps](docs/rev-p3-setup.md).
 
 1. **Order the board.** `pcb_formfactor/fab/` has the Gerber and drill files
    (`DifNifFormFactor-RevP2.zip`), a parts list and a placement file for an
@@ -208,6 +209,8 @@ processor's start-up. They need Icarus Verilog.
 - [docs/os2.md](docs/os2.md): what it took to boot OS/2 1.1.
 - [docs/verify-findings.md](docs/verify-findings.md): how to check each
   finding against Eric's files and IBM's documents.
+- [docs/rev-p3-setup.md](docs/rev-p3-setup.md): setting up a new Rev P3
+  board, from blank to running in a PS/2.
 - [docs/rev-p3-spec.md](docs/rev-p3-spec.md): a draft specification for
   the next board: FPGA-only, USB-C, full-size SD socket.
 
