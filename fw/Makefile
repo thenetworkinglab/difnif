@@ -4,7 +4,8 @@
 #
 # Needs a RISC-V cross compiler, riscv64-elf-gcc (Homebrew) or set CROSS.
 #
-# This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+# Copyright (c) 2026 thenetworkinglab
+# SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 
 CROSS ?= riscv64-elf-
 CC = $(CROSS)gcc

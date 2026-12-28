@@ -7,6 +7,9 @@
 
 ### Copyright (c) 2021 Eric Schlaepfer
 ### This work is licensed under CERN-OHL-S-2.0.
+### Modified 2026 by thenetworkinglab: copied from difnif.pcf, with
+### Rev P3's pins in place of the Teensy's.
+### Changes by date: CHANGELOG.md and the git history.
 
 ### Clock
 set_io clk_10m      49

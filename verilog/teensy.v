@@ -2,6 +2,8 @@
 //
 // Copyright (c) 2021 Eric Schlaepfer
 // This work is licensed under CERN-OHL-S-2.0.
+// Modified 2026 by thenetworkinglab: version, sector buffer and diagnostic registers.
+// Changes by date: CHANGELOG.md and the git history.
 //
 
 `default_nettype none

@@ -2,6 +2,10 @@
 //
 // Copyright (c) 2021 Eric Schlaepfer
 // This work is licensed under CERN-OHL-S-2.0.
+// Modified 2026 by thenetworkinglab: fixes to write capture, channel
+// reset, 8-bit reads and DMA arbitration; burst DMA, the bus release time
+// and the sector buffer's connections added.
+// Changes by date: CHANGELOG.md and the git history.
 //
 
 `default_nettype none

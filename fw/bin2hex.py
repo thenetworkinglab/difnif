@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Firmware binary to $readmemh words for soc.v's RAM, padded to its size.
-# This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+# Copyright (c) 2026 thenetworkinglab
+# SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 import struct, sys
 data = open(sys.argv[1], 'rb').read()
 words = int(sys.argv[3])

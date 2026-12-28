@@ -6,7 +6,8 @@
 // serial port and back. Every other pin stays an input, as the processor
 // build expects. Don't run it with the normal (Teensy) FPGA build.
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) 2026 thenetworkinglab
+// SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 
 void setup() {
     Serial.begin(115200);       // USB: the speed is ignored

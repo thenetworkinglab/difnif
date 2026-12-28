@@ -21,7 +21,8 @@ Usage:
 
 Exit status is 1 if any ERROR is found.
 
-This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+Copyright (c) 2026 thenetworkinglab
+SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 """
 
 import argparse

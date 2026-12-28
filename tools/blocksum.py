@@ -24,7 +24,8 @@ PS/2 has written since). A read of exactly the blocks of an earlier write in
 the log is checked against that write; a read overlapping one any other way
 can't be checked and says so. The image is opened read-only.
 
-This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+Copyright (c) 2026 thenetworkinglab
+SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 """
 
 import re

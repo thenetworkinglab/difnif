@@ -1,3 +1,11 @@
+// DifNif: the Teensy's firmware
+//
+// By Eric Schlaepfer (github.com/schlae/difnif), licensed under
+// CERN-OHL-S-2.0 as that project's README says.
+// Modified 2026 by thenetworkinglab: faster FPGA port, sector buffer and
+// burst DMA, safer SD writes, status and error fixes, and diagnostics.
+// Changes by date: CHANGELOG.md and the git history.
+
 #include <SD.h>
 
 // Firmware version: the release date plus a count of releases that day.

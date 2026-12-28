@@ -2,6 +2,9 @@
 //
 // Copyright (c) 2021 Eric Schlaepfer
 // This work is licensed under CERN-OHL-S-2.0.
+// Modified 2026 by thenetworkinglab: 72-pin address decode, -CD SFDBK,
+// the sector buffer, and the FPGA-only and Rev P3 builds.
+// Changes by date: CHANGELOG.md and the git history.
 //
 `default_nettype none
 module difnif_top(

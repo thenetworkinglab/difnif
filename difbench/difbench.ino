@@ -22,7 +22,10 @@
 // for each signal come from verilog/difnif.pcf and the pcb_formfactor
 // schematic; both boards wire the Teensy to the FPGA identically.
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// The register definitions and port access code are based on Eric
+// Schlaepfer's difnift.ino. The rest was written for this fork, 2026, by
+// thenetworkinglab.
+// SPDX-License-Identifier: CERN-OHL-S-2.0
 
 #define PIN_RD 36
 #define PIN_WR 37

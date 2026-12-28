@@ -1,6 +1,7 @@
 """Geometry and editing helpers for KiCad schematics, on kisexp trees.
 
-This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+Copyright (c) 2026 thenetworkinglab
+SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 """
 
 import uuid as _uuid

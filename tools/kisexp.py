@@ -4,7 +4,8 @@ parse(text) -> a tree of lists; atoms are strings, quoted strings are Str.
 dump(tree) -> text KiCad reads back (formatting differs from KiCad's own,
 which it doesn't mind; it reformats on save).
 
-This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+Copyright (c) 2026 thenetworkinglab
+SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 """
 
 

@@ -19,7 +19,8 @@ Starts from pcb_formfactor/DifNif.kicad_pcb and pcb_p3's schematic:
 Rerunning overwrites the board, so only rerun it before hand routing
 starts (or to start again).
 
-This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+Copyright (c) 2026 thenetworkinglab
+SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 """
 
 import collections

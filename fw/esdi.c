@@ -15,7 +15,9 @@
 // Page numbers are the IBM DASD Storage Interface Specification, Micro
 // Channel, Rev 2.2.
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) Eric Schlaepfer (difnift.ino)
+// Copyright (c) 2026 thenetworkinglab (the port and the differences above)
+// SPDX-License-Identifier: CERN-OHL-S-2.0
 
 #include "fw.h"
 

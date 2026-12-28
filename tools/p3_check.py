@@ -9,7 +9,8 @@ Exports both boards' netlists with kicad-cli, then checks:
 Parts are found by value and pin name (RP2040:GPIO8), or by reference
 for Rev P2's (U1.33).
 
-This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+Copyright (c) 2026 thenetworkinglab
+SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 """
 
 import os

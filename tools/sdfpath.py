@@ -13,7 +13,8 @@ clock pin, so a route through one only counts as a clock-to-output.
 Usage: sdfpath.py FILE.sdf FROM_PIN TO_PIN     (e.g. tc_l burst_o_l)
        or import longest(sdf_text, frm, to)
 
-This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+Copyright (c) 2026 thenetworkinglab
+SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 """
 
 import re

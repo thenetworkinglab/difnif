@@ -2,6 +2,9 @@
 #
 # Copyright (c) 2021 Eric Schlaepfer
 # This work is licensed under CERN-OHL-S-2.0.
+# Modified 2026 by thenetworkinglab: the 72-pin, FPGA-only and
+# Rev P3 builds, and builds with scope probes.
+# Changes by date: CHANGELOG.md and the git history.
 #
 
 PROJ = difnif

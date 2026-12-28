@@ -1,4 +1,6 @@
 /* DifNif FPGA-only firmware: everything in the SoC's 12 KB of RAM (soc.v RAM_WORDS) */
+/* Copyright (c) 2026 thenetworkinglab
+   SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later */
 MEMORY { RAM (rwx) : ORIGIN = 0, LENGTH = 12K }
 ENTRY(_start)
 SECTIONS {

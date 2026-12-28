@@ -17,7 +17,8 @@ SD card's disk image directly (read-only, nothing is mounted).
 The DOS side is TEST.BAT, ROUND.BAT and CHECK.BAT in this folder: copied to
 the root of D: and run as D:\\TEST.BAT.
 
-This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+Copyright (c) 2026 thenetworkinglab
+SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 """
 
 import hashlib

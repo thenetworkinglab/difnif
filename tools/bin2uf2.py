@@ -8,7 +8,8 @@ Copy the UF2 file onto the DIFNIF drive and the board's USB chip
 (rp2040/) writes it to the FPGA's configuration flash. UF2 carries each
 piece's address, so it doesn't matter in what order the computer writes it.
 
-This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+Copyright (c) 2026 thenetworkinglab
+SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 """
 
 import struct

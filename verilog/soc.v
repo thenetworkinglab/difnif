@@ -29,7 +29,10 @@
 //   2000_0000  the processor's sector buffer: 256 words of 16 bits, 4 bytes
 //              apart, byte 0 of the block in bits 7:0
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// The ports to mcabus.v and the mailbox registers are based on Eric
+// Schlaepfer's teensy.v (Copyright (c) 2021 Eric Schlaepfer). The rest was
+// written for this fork, 2026, by thenetworkinglab.
+// SPDX-License-Identifier: CERN-OHL-S-2.0
 
 `default_nettype none
 
