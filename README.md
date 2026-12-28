@@ -162,7 +162,7 @@ has each finding, [CHANGELOG.md](CHANGELOG.md) each release):
   hung OS/2 1.1 at its second disk read.
 - **The Teensy firmware:** the last write before the PS/2 is switched off
   could be lost; status words OS/2 left unread were still waiting at its
-  next command; the answer to OS/2's probe for a second drive.
+  next command; the answer to the BIOS's probe for a second drive.
 - **Speed:** a sector buffer and burst DMA in the FPGA took DiskMeter from
   about 690-990 KB/s with Eric's design to about 2 MB/s.
 

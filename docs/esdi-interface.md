@@ -421,9 +421,9 @@ How the BIOS sends it (c: BIOS):
 Step 4 is why busy must be set by the attention write itself, and must stay set
 until the *last* word has arrived.
 
-ABIOS is similar, but takes command full clear and busy set as its condition,
-and tries a word only twice, about 0.2 ms apart, when it's polling during
-initialization. (c: ABIOS) So **take each command word within about 200 us**.
+ABIOS waits for busy set and command full clear before each word. It reads status up
+to 65,536 times, pauses for about 0.2 ms, and tries once more. (c: ABIOS) That's a
+count of reads, not a time: roughly 0.1 s a try, less on a faster processor. (d)
 
 ### 3.4 Status blocks
 
@@ -550,7 +550,9 @@ clears busy. The host answers with an EOI.
 
 - The BIOS never aborts; it resets. ABIOS sends an abort if an initialization
   command takes too long. (c)
-- No abort has been seen on a real machine, and none has been tested. **(d)**
+- No abort has been seen on a real machine, and none has been tested. The emulation
+  these notes come from ignores one: busy stays set until the host resets the
+  controller. ABIOS does that next, so it should recover, but slowly. **(d)**
 - For a write, stop at a block boundary; never leave half a block written.
   (a for soft reset: DASD p22; d for abort)
 
@@ -1046,9 +1048,9 @@ processor speed. The ABIOS polls marked * count loops, and do. All **(c)**.
 
 | What the controller must do | BIOS | ABIOS |
 |---|---|---|
-| Clear busy before a new command | About 1 s | Waits for busy and pending |
+| Clear busy (for ABIOS, and pending) before a new command | About 1 s | 65,536 polls*, then an error |
 | Set busy after attention | **At once** | At once |
-| Take each command word | About 1 s | About 0.2 ms during initialization |
+| Take each command word | About 1 s | Two tries of 65,536 polls* |
 | Reply to an information command | About 60 s | About 0.1 s* during initialization |
 | Offer each status word | About 1 s | 65,536 polls* |
 | Data ready, or a result | About 60 s; can be changed through INT 13h AH=1Ch | 17 s plus 1 s per 1,500 blocks |
@@ -1226,7 +1228,10 @@ needed.
 **(c: ABIOS)** throughout, unless tagged. OS/2 1.1 uses ABIOS for the disk; its
 commands in the logs match. (b: 55 SX) OS/2 2.1's driver has no ESDI register
 addresses in it and calls ABIOS through the system's ABIOS services.
-(c: OS2DRV) So OS/2 2.x should place the same demands as 1.x. (d: never run)
+(c: OS2DRV) So OS/2 2.x should place the same demands as 1.x. (d) OS/2 2.1 or 2.11
+(probably 2.11) has been installed on the Model 70 and starts most of the time, but
+not always. (b: Model 70) Whether the disk emulation causes the failed starts isn't
+known (section 13).
 
 **Looking for a second controller.** ABIOS supports two, at 3510h and 3518h, with two
 drives each. To test for one at 3518h it:
@@ -1579,11 +1584,6 @@ Use a machine and a disk image you can afford to lose, and keep a copy of the im
 
 ## 13. Open questions
 
-One correction to this project's other notes: [os2.md](os2.md) says both machines set
-POS 3 to 00, and that the seek on device 1 comes from OS/2. The configured Model 70
-has 28h there (section 1.4), and the seek comes from the BIOS start-up test (section
-10.1). Where they differ, follow this document.
-
 ### Never tested
 
 | What | Why it matters |
@@ -1592,7 +1592,7 @@ has 28h there (section 1.4), and the seek comes from the BIOS start-up test (sec
 | The alternate address in use | ABIOS supports it; no real access seen |
 | Two controllers in one machine | The BIOS uses one; which one it takes if both qualify wasn't traced |
 | Two drives on one controller | Only DDFF allows it |
-| OS/2 2.x | Its driver uses ABIOS; not run |
+| OS/2 2.x, properly | Installed on the Model 70, but some starts fail, cause unknown. No log has been taken of a good or a bad start |
 | Abort | ABIOS can send it; no log shows one |
 | Programmed I/O and 8-bit data | IBM allows both |
 | Format unit with periodic interrupts | Worked out from the BIOS only |

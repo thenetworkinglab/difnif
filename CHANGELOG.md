@@ -128,14 +128,14 @@ Not yet tested: the 50Z, the ThinkPad, write-heavy use over days.
 
 ### v2026.11.21-5
 
-Faster small writes, and the spec's answer to OS/2's probe for a second
+Faster small writes, and the spec's answer to the BIOS's probe for a second
 drive. Use with FPGA v2026.11.21-1 (unchanged). Versions -2 to -4 were
 development builds that appeared in test logs, so the release skips to -5.
 
-- **Commands to devices 1-6** (OS/2 probes for a second drive with a seek to
-  device 1) get a command block error with command error 13h, "invalid
+- **Commands to devices 1-6** (the PS/2's BIOS probes for a second drive with a
+  seek to device 1) get a command block error with command error 13h, "invalid
   device number for the command", as the spec defines, instead of 03,
-  "command not supported". OS/2 resets the card after either answer and
+  "command not supported". The BIOS resets the card after either answer and
   carries on (docs/os2.md, "Device 1").
 - **The command error code is cleared at each command.** It was never
   cleared, so after one rejected command every later status block, including

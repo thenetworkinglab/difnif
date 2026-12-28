@@ -75,7 +75,8 @@ writes back the flag bits it reads, and would have cleared its own status.
 ## Finding 19: DMA enable wasn't reset at terminal count (the cause)
 
 POS register 3, bit 6, set to 0 means "Reset DMA Enable at Terminal Count".
-The 55SX and Model 70 both set POS 3 to 00. When the DMA controller signals
+The PS/2's configuration program leaves that bit 0: a configured Model 70 has
+POS 3 = 28h. When the DMA controller signals
 the last transfer of a block (`-TC`, terminal count), a real drive switches
 off its own DMA enable, "to prevent unsolicited DMA requests after
 activation of terminal count" (spec Figures 4 and 10). Eric's design never
@@ -165,21 +166,44 @@ Model 70 1956 / 2067 / 2102), so the new DMA handling costs nothing.
 
 ## Device 1
 
-OS/2 also sends a seek to a second drive (device 1). The spec reserves
+Early in every boot the card gets a seek to a second drive (device 1). It comes
+from the PS/2's BIOS, not from OS/2: the start-up test in both machines' ROMs
+uses it to count the drives, and DOS boots show the same seek. The spec reserves
 device numbers 1-6 (Figures 2 and 21), and has a command error for this,
 13h, "invalid device number for the command" (Figure 52). Releases up to
 v2026.11.21-1 rejected the seek as an unknown command (error 03) instead.
 From firmware v2026.11.21-5 the card answers with a command block error,
 error 13h, and a device status that is neither ready nor selected.
 
-OS/2 does the same with either answer: it reads the status block, sends
-end-of-interrupt, soft-resets the card and carries on. Booting OS/2 from the
-disk, it resets twice and goes straight on to reads; in the earlier logs from
-installing it in the 55SX, it reset once and then read the drive's
-configuration. Either way the reset looks like how OS/2 handles a missing
-second drive, rather than a sign that the answer is wrong. Whether a real IBM drive
+The BIOS does the same with either answer: it reads the status block, sends
+end-of-interrupt, soft-resets the card and carries on with one drive. If the
+seek succeeded, it would count a second drive and test that too. The soft
+reset is the normal end of the start-up test, not a sign that the answer is
+wrong. Whether a real IBM drive
 answers this way hasn't been checked: DIFDIAG (Eric's, on the `main` branch) only addresses devices 0 and 7.
 
 Eric's firmware never cleared the command error code, so after the device 1
 rejection every later status block, including successful reads and writes,
 still reported error 03. Each command now starts with it cleared.
+
+## OS/2 2.x (open)
+
+OS/2 2.1 or 2.11 (probably 2.11) installs on the Model 70 and boots most of
+the time, but not always. The cause isn't known, and it may not be the DifNif.
+
+Its ESDI driver, `IBM2ADSK.ADD`, goes through the PS/2's ABIOS, as OS/2 1.1
+does, so finding 19 applies to it too. ABIOS is less patient than the INT 13h
+BIOS that DOS uses, so a problem could show here and not in DOS. The DifNif
+also ignores ABIOS's abort request, which it sends if a command during its
+start-up takes too long. A reset should follow and clear that up.
+
+To tell more, from a boot that fails:
+
+- where it stops, and any message or `TRAP` number on the screen;
+- the serial log with the trace on (`v`), and one from a good boot to compare.
+  The last lines show whether the card was waiting for the PS/2 or the other
+  way round. The trace slows the card a little, so it may change how often it
+  fails;
+- whether it still fails with the bus released at once (`p` once after
+  power-on, in the FPGA-only build). The 6 us default goes against the Model 70's POS 4 setting;
+- whether it happens on cold starts, warm starts or both.
