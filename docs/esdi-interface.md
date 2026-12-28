@@ -97,10 +97,21 @@ If you read nothing else:
 | Drives | One, device 0 (a: DASD p11, Fig 2) | Two, devices 0 and 1 (a: EA p13, Fig 13) |
 | ROM on the card | No | Yes, 16 KB, can be switched off (a: EA p1, p11) |
 
-In the 55 SX the fixed disk connector is configured as channel connector 3
-(a: M55 p3-6). In the Model 70 it's connector 4 (a: M70 Fig 3-6; b: its
-configuration program shows it as slot 4). The BIOS doesn't care which connector the
-controller is in: it searches the IDs of all of them. **(c: BIOS)**
+In both machines the drive's own connector is **slot 4**, after the three Micro
+Channel slots, and both configuration programs show it that way. (b: 55 SX and
+Model 70) To put it in setup, write 0Bh to port 96h: bit 3 turns setup on, and bits
+2-0 select the connector, counting from 0. (a: M55 p2-11 and p2-12)
+
+IBM's two manuals number it differently. M55 p3-6 calls it "channel connector 3",
+which is that select value; M70 p3-7 calls it connector 4, which is the slot number.
+They mean the same place.
+
+In the 55 SX, the three slots are on a riser card, with the adapters lying
+horizontally. The drive's 72-pin connector is on the riser's top edge (a: M55 p3-6),
+and a wide flat cable runs from there to the drive. (b: 55 SX)
+
+The BIOS doesn't care which connector the controller is in: it searches the IDs of all
+of them. **(c: BIOS)**
 
 ### 1.2 POS registers
 
@@ -163,15 +174,15 @@ The BIOS ignores a controller at the alternate address. Only ABIOS looks there
 |---|---|---|---|---|
 | Model 70, configured (b: DOS) | 55h | 28h | 00h | Fairness on, level 5, primary, enabled; 24 us, bit 3 set, DMA enable resets at terminal count; release at once |
 
-The 55 SX's configured values weren't recorded, but bit 3 of POS 3 must be 1 there
-for its BIOS to find the card (section 1.3), and bit 6 must be 0, because the cure
-for the OS/2 hang works (section 5.5). (d) Before configuration, the card in these
-tests read 78h and 00h; that was its own power-on value, not something the PS/2
-wrote.
+The 55 SX's register values weren't recorded, but its configuration program showed the
+same settings: level 5, 24 us, fairness on, primary address. (b: 55 SX) With bit 3 of
+POS 3 needed by the BIOS (section 1.3) and bit 6 left at 0 (section 5.5), that gives
+the same 55h and 28h. (d) Before configuration, the card in these tests read 78h and
+00h; that was its own power-on value, not something the PS/2 wrote.
 
-The Model 70's configuration program shows four choices for this controller:
-arbitration level (5), burst pacing (off, 16, 24, 31 us), fairness, and port
-address. It has none for POS 4. **(b: Model 70 Reference Diskette)** It says 31 us
+The configuration program offers four choices for this controller: arbitration level,
+burst pacing (off, 16, 24, 31 us), fairness, and port address. It has none for POS 4.
+**(b: both machines; the list of pacing values is from the Model 70)** It says 31 us
 where DASD says 30.
 
 ### 1.5 Every difference software can see
@@ -1308,7 +1319,7 @@ must be ID C.
 ### 10.4 The Reference Diskette
 
 **Configuration** (b: 55 SX): reads the POS information, seeks, resets, and reads
-and writes RBA 0. Section 1.4 has the POS values it chose on the Model 70.
+and writes RBA 0. Section 1.4 has the POS settings it chose.
 
 If it asks for a description file on a card that shows the right ID, suspect the ID
 as *read*: see bug 5.
@@ -1382,8 +1393,8 @@ review. "Test" is how to check a new design for it.
   low data byte to the high one on the bus. The card was driving FFh there, and won.
 - Correct: during 8-bit reads, drive only D0-D7, or the same byte on both halves.
 - Test: with two drivers modelled on D8-D15, check for conflicts on odd reads. On the
-  machine: DEBUG, `o 96 0b`, `i 100` to `i 103`, then `o 96 0`. (0Bh selects connector
-  4; use 0Ah for the 55 SX.)
+  machine: DEBUG, `o 96 0b`, `i 100` to `i 103`, then `o 96 0`. (0Bh selects slot
+  4, the drive's connector, on both machines.)
 
 **6. The last block of a read was cut short.** *Model 70, 8 of about 45 reads.*
 - Seen: the machine started and seemed well. Only a count of the words the host had
