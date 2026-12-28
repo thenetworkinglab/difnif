@@ -24,3 +24,9 @@ _autosave-*
 fw/fw.elf
 fw/fw.bin
 verilog/fw.hex
+
+# Local working files, never committed
+tmp/
+__pycache__/
+.history/
+pcb_p3/DifNif.kicad_prl
