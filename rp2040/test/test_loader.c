@@ -4,7 +4,8 @@
 //   test_loader drive OUT            write the whole drive's contents to OUT
 //   test_loader load UF2 IMAGE CASE  load a UF2 file, and check the result
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) 2026 thenetworkinglab
+// SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 
 #include <stdio.h>
 #include <stdlib.h>

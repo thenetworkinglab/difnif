@@ -14,7 +14,8 @@
 # processor, +seed=N, +noreassert: a waiting state machine doesn't keep
 # driving its side-set pin (the datasheet doesn't say).
 #
-# This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+# Copyright (c) 2026 thenetworkinglab
+# SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 set -e
 cd "$(dirname "$0")/.."
 B=build/sim

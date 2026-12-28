@@ -5,7 +5,8 @@
 // back as soon as the PS/2 comes on, the computer ejects it, or the USB
 // cable goes. The FPGA's side is card_handover() in fw/esdi.c.
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) 2026 thenetworkinglab
+// SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 
 #include "share.h"
 

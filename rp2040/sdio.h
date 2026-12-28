@@ -1,6 +1,7 @@
 // DifNif USB chip: the SD card's bus (RP2040 PIO and DMA)
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) 2026 thenetworkinglab
+// SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 #ifndef SDIO_H
 #define SDIO_H
 

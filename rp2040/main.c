@@ -15,7 +15,8 @@
 // Rev P3 only (make BOARD=p3): while the PS/2 is off, the SD card is a second
 // drive (share.c), and the FPGA is told when the PS/2's 5 V is failing.
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) 2026 thenetworkinglab
+// SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 
 #include "bsp/board_api.h"
 #if DIFNIF_P3

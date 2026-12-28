@@ -1,7 +1,8 @@
 // The USB chip's firmware with an SD card, without the FPGA: the drive as a
 // computer uses it, and what happens when things go wrong. See sim.sh
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) 2026 thenetworkinglab
+// SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 
 `timescale 1ns / 1ps
 

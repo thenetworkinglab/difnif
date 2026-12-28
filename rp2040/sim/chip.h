@@ -1,6 +1,7 @@
 // The simulated RP2040, as host.c sees it
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) 2026 thenetworkinglab
+// SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 #ifndef CHIP_H
 #define CHIP_H
 

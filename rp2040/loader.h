@@ -4,7 +4,8 @@
 // the UF2 blocks of an FPGA image, and writes them to the FPGA's
 // configuration flash, reading every page back.
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) 2026 thenetworkinglab
+// SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 #ifndef LOADER_H
 #define LOADER_H
 

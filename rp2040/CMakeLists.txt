@@ -1,6 +1,7 @@
 # DifNif USB chip firmware (RP2040 on Rev P3, or a Pico wired to Rev P2)
 #
-# This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+# Copyright (c) 2026 thenetworkinglab
+# SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.13)
 
 # Rev P3's RP2040 has the Pico's flash size and LED pin, so "pico" is right

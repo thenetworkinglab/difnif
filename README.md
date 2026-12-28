@@ -225,3 +225,9 @@ processor's start-up. They need Icarus Verilog.
 Designed by Eric Schlaepfer; modified in this fork by thenetworkinglab (2026).
 Licensed under the
 [CERN Open Hardware Licence Version 2 - Strongly Reciprocal](https://ohwr.org/cern_ohl_s_v2.txt).
+
+DifNif as a whole is under CERN-OHL-S v2. Files marked
+`CERN-OHL-S-2.0 OR GPL-2.0-or-later` were written entirely for this fork, and
+may instead be used under the GNU General Public License, version 2 or later
+([LICENSE-GPL-2.0](LICENSE-GPL-2.0)). `verilog/picorv32.v` is under the ISC
+licence.

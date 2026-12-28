@@ -4,7 +4,8 @@
 // one text file, made up as they're asked for; writes go to loader.c, which
 // keeps the UF2 blocks of an FPGA image and ignores the rest.
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) 2026 thenetworkinglab
+// SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 
 #include "ghostfat.h"
 

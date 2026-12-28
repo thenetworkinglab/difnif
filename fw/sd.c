@@ -4,7 +4,8 @@
 // later cards: 80 clocks, CMD0, CMD8, ACMD41 until ready, CMD2, CMD3,
 // CMD7, ACMD6 for the 4-bit bus, then 25 MHz.
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) 2026 thenetworkinglab
+// SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 
 #include "fw.h"
 

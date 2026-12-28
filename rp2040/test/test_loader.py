@@ -8,7 +8,8 @@ Tests for the USB chip's firmware that need no hardware (make test):
   * the drive's made-up filesystem, checked by reading it here and with
     fsck_msdos (macOS) or fsck.fat (Linux) if there is one; neither mounts it
 
-This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+Copyright (c) 2026 thenetworkinglab
+SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 """
 
 import os

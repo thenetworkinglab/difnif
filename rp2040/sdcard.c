@@ -5,7 +5,8 @@
 // it works from whatever state the FPGA left the card in, and the FPGA does
 // the same when it gets the card back.
 //
-// This file is part of a fork of DifNif; CERN-OHL-S-2.0.
+// Copyright (c) 2026 thenetworkinglab
+// SPDX-License-Identifier: CERN-OHL-S-2.0 OR GPL-2.0-or-later
 
 #include "sdcard.h"
 
